@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    dealership_title = 'Dealership',
     dealership_loading = 'The dealership is preparing.',
     dealership_access_denied = 'You cannot access this dealership.',
     dealership_interact = 'Open dealership',

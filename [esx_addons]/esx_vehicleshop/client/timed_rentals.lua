@@ -11,7 +11,9 @@ local zones, blips = {}, {}
 local generation = 0
 
 local function notify(response)
-    ESX.ShowNotification(type(response) == 'table' and response.message or translate('unavailable'))
+    local message = type(response) == 'table' and response.message or translate('unavailable')
+
+    ESX.ShowNotification(message, 'error', nil, translate('rental_title'))
 end
 
 local function closeMenu()
@@ -138,7 +140,7 @@ local function receiveVehicle(response)
     end
 
     if epoch ~= generation or not ESX.PlayerLoaded or vehicle == 0 or not DoesEntityExist(vehicle) or GetEntityModel(vehicle) ~= joaat(response.model) or not activeLease or activeLease.plate ~= response.plate then
-        ESX.ShowNotification(translate('rental_delivery_failed'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
         return
     end
 
@@ -167,7 +169,7 @@ local function receiveVehicle(response)
         or activeLease.plate ~= response.plate
         or IsEntityDead(PlayerPedId())
     then
-        ESX.ShowNotification(translate('rental_delivery_failed'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
         return
     end
 
@@ -180,11 +182,11 @@ local function receiveVehicle(response)
     SetPedIntoVehicle(PlayerPedId(), vehicle, -1)
 
     if GetVehiclePedIsIn(PlayerPedId(), false) ~= vehicle then
-        ESX.ShowNotification(translate('rental_delivery_failed'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
         return
     end
 
-    ESX.ShowNotification(translate('rental_success'))
+    ESX.ShowNotification(translate('rental_success'), 'success', nil, translate('rental_title'))
 end
 
 local function perform(event, request)
@@ -199,7 +201,9 @@ local function perform(event, request)
 
     pending = false
 
-    if epoch ~= generation then
+    local returned = event == 'esx_vehicleshop:timedRental:return' and ok and type(response) == 'table' and response.ok == true
+
+    if epoch ~= generation and not returned then
         return { ok = false, message = translate('unavailable') }
     end
 
@@ -278,7 +282,10 @@ RegisterNetEvent('esx_vehiclerental:ended', function(reason)
     activeLease = nil
     xLib.nui.send({ action = 'rental:contract', labels = uiLocales() })
     closeMenu()
-    ESX.ShowNotification(translate(reason == 'returned' and 'rental_returned' or 'rental_expired'))
+    local message = translate(reason == 'returned' and 'rental_returned' or 'rental_expired')
+    local notifyType = reason == 'returned' and 'success' or 'info'
+
+    ESX.ShowNotification(message, notifyType, nil, translate('rental_title'))
 end)
 
 RegisterNetEvent('esx:playerLoaded', function()

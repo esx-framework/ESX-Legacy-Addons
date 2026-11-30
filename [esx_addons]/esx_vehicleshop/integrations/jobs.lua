@@ -66,6 +66,14 @@ local function register()
                 for index, point in ipairs(location[group] or {}) do
                     local id = ('%s_%s_%s_%s'):format(job, key, group:lower(), index)
                     local settings = Config.DealershipIntegration or {}
+                    local spawn = point.SpawnPoints and point.SpawnPoints[1]
+                    local testDrive = false
+
+                    if spawn then
+                        testDrive = {
+                            coords = vector4(spawn.coords.x, spawn.coords.y, spawn.coords.z, spawn.heading or 0.0),
+                        }
+                    end
 
                     exports['esx_vehicleshop']:registerDealership(id, {
                         label = point.ShopLabel or ((location.label or location.Label or key) .. ' - ' .. job),
@@ -73,6 +81,7 @@ local function register()
                         existingInteraction = true,
                         coords = point.Spawner,
                         preview = point.InsideShop,
+                        testDrive = testDrive,
                         delivery = { mode = 'garage', garage = id },
                         vehicleTypes = { vehicleType },
                         offers = offers,

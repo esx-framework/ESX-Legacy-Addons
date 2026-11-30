@@ -216,7 +216,9 @@ local function charge(rental, day, society)
             delta = paid.amount
 
             if player then
-                pcall(player.showNotification, TranslateCap(paid.state == 'paid' and 'paid_rental' or 'paid_rental_evicted', ESX.Math.GroupDigits(price), rental.plate))
+                local message = TranslateCap(paid.state == 'paid' and 'paid_rental' or 'paid_rental_evicted', ESX.Math.GroupDigits(price), rental.plate)
+
+                pcall(player.showNotification, message, 'info', nil, TranslateCap('vehicle_dealer'))
             end
 
             return true

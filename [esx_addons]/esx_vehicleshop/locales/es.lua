@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['es'] = {
+    dealership_title = 'Concesionario',
     dealership_loading = 'El concesionario se está preparando.',
     dealership_access_denied = 'No puedes acceder a este concesionario.',
     dealership_interact = 'Abrir concesionario',
@@ -34,7 +35,8 @@ Locales['es'] = {
     ['not_rental'] = 'este no es un ~r~vehiculo rentado',
     ['not_yours'] = 'este vehiculo no te pertenece',
     ['paid_rental'] = 'pagaste $%s para rentar el vehiculo con matricula %s',
-    ['paid_rental_evicted'] = 'no pudiste pagar $%s de la renta del vehiculo con ' .. 'matricula %s, Este fue devuelto al vendedor',
+    ['paid_rental_evicted'] = 'no pudiste pagar $%s de la renta del vehiculo con '
+        .. 'matricula %s, Este fue devuelto al vendedor',
     ['pop_vehicle'] = 'Poner vehiculo a la venta',
     ['rent_vehicle'] = 'Vendedor de autos - Vehiculos para rentar',
     ['return_provider_menu'] = 'Vendedor de autos - Devolver a proveedor',

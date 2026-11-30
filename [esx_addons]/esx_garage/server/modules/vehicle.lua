@@ -1206,6 +1206,7 @@ local function retrieveVehicle(source, cb, data)
         local spawned, xVehicle = pcall(ESX.CreateExtendedVehicle, row.owner, row.plate, coords)
 
         if not spawned or not xVehicle then
+            print(('[esx_garage] Failed to create vehicle %s: %s'):format(row.plate, spawned and 'no vehicle returned by es_extended' or tostring(xVehicle)))
             restoreRetrieveState(scope, row)
             return { success = false, error = 'spawn_failed' }
         end
