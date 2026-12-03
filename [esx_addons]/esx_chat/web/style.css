@@ -1,7 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
 
 :root {
-    --u: clamp(0.72px, 0.0787vh, 1.1px);
+    --base-u: clamp(0.72px, 0.0787vh, 1.1px);
+    --u: var(--base-u);
     --primary: #fb9b04;
     --primary-rgb: 251, 155, 4;
     --bg-rgb: 22, 22, 22;
@@ -57,11 +58,14 @@ button {
 }
 
 .chat-shell {
+    --chat-scale: clamp(0.6, var(--chat-size, 1), 1);
+    --u: calc(var(--base-u) * var(--chat-scale));
+
     position: absolute;
     display: flex;
     flex-direction: column;
-    left: calc(var(--u) * 48);
-    top: calc(var(--u) * 68);
+    left: calc(var(--base-u) * 48);
+    top: calc(var(--base-u) * 68);
     width: calc(var(--u) * 620);
     max-height: calc(100vh - var(--u) * 92);
     pointer-events: none;
@@ -290,7 +294,7 @@ button {
 
 .input-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 56) calc(var(--u) * 56);
+    grid-template-columns: minmax(0, 1fr) repeat(3, calc(var(--u) * 56));
     gap: calc(var(--u) * 8);
     width: 100%;
     height: calc(var(--u) * 56);
@@ -496,6 +500,59 @@ button {
     color: var(--primary);
 }
 
+.size-panel {
+    --u: var(--base-u);
+
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: calc(var(--u) * 636);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: calc(var(--u) * 12);
+    width: calc(var(--u) * 300);
+    max-width: calc(100vw - var(--u) * 96);
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    padding: calc(var(--u) * 16);
+    border: calc(var(--u) * 1) solid var(--stroke);
+    border-radius: calc(var(--u) * 8);
+    background: rgba(var(--bg-rgb), 0.97);
+    font-size: calc(var(--u) * 14);
+    pointer-events: auto;
+}
+
+.size-panel[hidden] {
+    display: none;
+}
+
+.size-panel input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.size-panel output {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+#resetPositionButton {
+    grid-column: 1 / -1;
+    padding: calc(var(--u) * 8);
+    border: calc(var(--u) * 1) solid var(--stroke);
+    border-radius: calc(var(--u) * 5);
+    background: rgba(var(--secondary-rgb), 0.96);
+    color: var(--text);
+}
+
+#resetPositionButton:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
 /* Emoji picker ----------------------------------------------------------- */
 .emoji-picker {
     position: absolute;
@@ -601,7 +658,7 @@ button {
 @media (max-aspect-ratio: 4/3) {
     .chat-shell {
         left: 2.4vw;
-        width: min(calc(var(--u) * 620), 64vw);
+        width: min(calc(var(--u) * 620), calc(64vw * var(--chat-scale)));
     }
 }
 

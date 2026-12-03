@@ -58,4 +58,9 @@ Locales['hu'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Csevegés mérete',
+    ['ui_chat_settings'] = 'Csevegés beállításai',
+    ['ui_chat_horizontal'] = 'Vízszintes helyzet',
+    ['ui_chat_vertical'] = 'Függőleges helyzet',
+    ['ui_chat_reset'] = 'Helyzet visszaállítása',
 }

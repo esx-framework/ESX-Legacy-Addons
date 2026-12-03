@@ -58,4 +58,9 @@ Locales['sl'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Velikost klepeta',
+    ['ui_chat_settings'] = 'Nastavitve klepeta',
+    ['ui_chat_horizontal'] = 'Vodoravni položaj',
+    ['ui_chat_vertical'] = 'Navpični položaj',
+    ['ui_chat_reset'] = 'Ponastavi položaj',
 }

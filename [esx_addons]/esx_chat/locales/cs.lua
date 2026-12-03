@@ -58,4 +58,9 @@ Locales['cs'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Velikost chatu',
+    ['ui_chat_settings'] = 'Nastavení chatu',
+    ['ui_chat_horizontal'] = 'Vodorovná poloha',
+    ['ui_chat_vertical'] = 'Svislá poloha',
+    ['ui_chat_reset'] = 'Obnovit polohu',
 }

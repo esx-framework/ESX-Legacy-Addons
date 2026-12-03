@@ -58,4 +58,9 @@ Locales['fi'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Chatin koko',
+    ['ui_chat_settings'] = 'Chatin asetukset',
+    ['ui_chat_horizontal'] = 'Vaakasijainti',
+    ['ui_chat_vertical'] = 'Pystysijainti',
+    ['ui_chat_reset'] = 'Palauta sijainti',
 }

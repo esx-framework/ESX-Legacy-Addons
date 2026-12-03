@@ -21,6 +21,21 @@
     <main class="chat-shell" id="chatShell">
         <section class="message-list" id="messages" aria-live="polite"></section>
 
+        <section class="size-panel" id="sizePanel" hidden>
+            <label for="sizeRange" data-i18n="ui_chat_size">Chat size</label>
+            <output id="sizeValue" for="sizeRange">100%</output>
+            <input id="sizeRange" type="range" min="60" max="100" step="1" value="100" />
+            <label for="horizontalRange" data-i18n="ui_chat_horizontal">Horizontal position</label>
+            <output id="horizontalValue" for="horizontalRange">0%</output>
+            <input id="horizontalRange" type="range" min="0" max="100" step="1" value="0" />
+            <label for="verticalRange" data-i18n="ui_chat_vertical">Vertical position</label>
+            <output id="verticalValue" for="verticalRange">0%</output>
+            <input id="verticalRange" type="range" min="0" max="100" step="1" value="0" />
+            <button id="resetPositionButton" type="button" data-i18n="ui_chat_reset">
+                Reset position
+            </button>
+        </section>
+
         <section class="composer" id="composer">
             <nav class="mode-tabs" aria-label="Chat mode">
                 <button class="mode-tab is-active" data-mode="ooc" type="button"><span data-i18n="ui_tab_ooc">OOC</span></button>
@@ -40,6 +55,10 @@
                     <button class="emoji-button" id="emojiButton" type="button" aria-label="Open emoji picker" aria-expanded="false"><svg><use href="#i-smile"></use></svg></button>
                 </div>
                 <button class="display-button" id="displayButton" type="button" aria-label="Display mode"><svg><use href="#i-eye"></use></svg></button>
+                <button class="display-button" id="sizeButton" type="button"
+                    aria-label="Chat settings" aria-controls="sizePanel" aria-expanded="false">
+                    <svg><use href="#i-system"></use></svg>
+                </button>
                 <button class="send-button" id="sendButton" type="submit" aria-label="Send message"><svg><use href="#i-send"></use></svg></button>
             </form>
 

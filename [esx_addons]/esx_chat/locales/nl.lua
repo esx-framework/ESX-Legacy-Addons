@@ -61,6 +61,11 @@ Locales['nl'] = {
     ['ui_display_always'] = 'Altijd zichtbaar',
     ['ui_display_onMessage'] = 'Zichtbaar bij nieuwe berichten',
     ['ui_display_hidden'] = 'Verborgen',
+    ['ui_chat_size'] = 'Chatgrootte',
+    ['ui_chat_settings'] = 'Chatinstellingen',
+    ['ui_chat_horizontal'] = 'Horizontale positie',
+    ['ui_chat_vertical'] = 'Verticale positie',
+    ['ui_chat_reset'] = 'Positie herstellen',
 }
 
 return Locales['nl']

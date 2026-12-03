@@ -16,6 +16,22 @@
     const modeButtons = [...document.querySelectorAll('.mode-tab[data-mode]')];
     const displayButton = document.getElementById('displayButton');
     const sendButton = document.getElementById('sendButton');
+    const sizeButton = document.getElementById('sizeButton');
+    const sizePanel = document.getElementById('sizePanel');
+    const sizeRange = document.getElementById('sizeRange');
+    const sizeValue = document.getElementById('sizeValue');
+    const horizontalRange = document.getElementById('horizontalRange');
+    const verticalRange = document.getElementById('verticalRange');
+    const horizontalValue = document.getElementById('horizontalValue');
+    const verticalValue = document.getElementById('verticalValue');
+    const resetPositionButton = document.getElementById('resetPositionButton');
+
+    const SIZE_STORAGE_KEY = 'esx_chat:size';
+    const POSITION_STORAGE_KEY = 'esx_chat:position';
+    const MIN_CHAT_SIZE = 60;
+    const MAX_CHAT_SIZE = 100;
+    let chatPosition = null;
+    let adjustingLayout = false;
 
     const DISPLAY_MODES = ['always', 'onMessage', 'hidden'];
     const DEFAULT_LOCALE = {
@@ -26,7 +42,12 @@
         ui_send: 'Send message',
         ui_display_always: 'Always visible',
         ui_display_onMessage: 'Visible on new messages',
-        ui_display_hidden: 'Hidden'
+        ui_display_hidden: 'Hidden',
+        ui_chat_size: 'Chat size',
+        ui_chat_settings: 'Chat settings',
+        ui_chat_horizontal: 'Horizontal position',
+        ui_chat_vertical: 'Vertical position',
+        ui_chat_reset: 'Reset position'
     };
 
     const DEFAULT_RP_COMMANDS = [
@@ -92,11 +113,120 @@
         }
 
         sendButton.setAttribute('aria-label', t('ui_send'));
+        sizeButton.title = t('ui_chat_settings');
+        sizeButton.setAttribute('aria-label', t('ui_chat_settings'));
         updateDisplayButton();
         setPlaceholder();
     }
 
     const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+    function applyChatSize(value, persist = false) {
+        const parsed = typeof value === 'string' && value.trim() !== ''
+            ? Number(value) : NaN;
+        const size = Number.isFinite(parsed)
+            ? Math.min(MAX_CHAT_SIZE, Math.max(MIN_CHAT_SIZE, Math.round(parsed)))
+            : MAX_CHAT_SIZE;
+
+        shell.style.setProperty('--chat-size', String(size / MAX_CHAT_SIZE));
+        sizeRange.value = String(size);
+        sizeValue.value = `${size}%`;
+
+        if (persist) {
+            try {
+                localStorage.setItem(SIZE_STORAGE_KEY, String(size));
+            } catch (_) {
+            }
+        }
+    }
+
+    function restoreChatSize() {
+        let savedSize = null;
+
+        try {
+            savedSize = localStorage.getItem(SIZE_STORAGE_KEY);
+        } catch (_) {
+        }
+
+        applyChatSize(savedSize);
+    }
+
+    function closeSizePanel() {
+        sizePanel.hidden = true;
+        sizeButton.setAttribute('aria-expanded', 'false');
+    }
+
+    function positionSettingsPanel() {
+        if (sizePanel.hidden || adjustingLayout) {
+            return;
+        }
+
+        const chat = shell.getBoundingClientRect();
+        const panel = sizePanel.getBoundingClientRect();
+        const gap = 12;
+        const margin = 8;
+        const maxLeft = Math.max(margin, window.innerWidth - panel.width - margin);
+        const maxTop = Math.max(margin, window.innerHeight - panel.height - margin);
+        const besideTop = Math.min(maxTop, Math.max(margin, chat.top));
+        const belowLeft = Math.min(maxLeft, Math.max(margin, chat.left));
+        const candidates = [
+            { left: chat.right + gap, top: besideTop },
+            { left: chat.left - panel.width - gap, top: besideTop },
+            { left: belowLeft, top: chat.bottom + gap },
+            { left: belowLeft, top: chat.top - panel.height - gap }
+        ];
+        const placement = candidates.find(({ left, top }) => (
+            left >= margin && left <= maxLeft && top >= margin && top <= maxTop
+        )) || { left: belowLeft, top: besideTop };
+
+        sizePanel.style.left = `${placement.left}px`;
+        sizePanel.style.top = `${placement.top}px`;
+    }
+
+    function applyChatPosition() {
+        if (!chatPosition) {
+            shell.style.removeProperty('left');
+            shell.style.removeProperty('top');
+        }
+
+        const chat = shell.getBoundingClientRect();
+        const unit = parseFloat(getComputedStyle(input).fontSize) / 14;
+        const messageHeight = parseFloat(getComputedStyle(messageList).maxHeight);
+        const reservedHeight = Math.max(chat.height, messageHeight + unit * 132);
+        const margin = 8;
+        const travelX = Math.max(0, window.innerWidth - chat.width - margin * 2);
+        const travelY = Math.max(0, window.innerHeight - reservedHeight - margin * 2);
+        const left = chatPosition ? margin + travelX * chatPosition.x / 100 : chat.left;
+        const top = chatPosition ? margin + travelY * chatPosition.y / 100 : chat.top;
+        const safeLeft = Math.min(margin + travelX, Math.max(margin, left));
+        const safeTop = Math.min(margin + travelY, Math.max(margin, top));
+        const x = chatPosition?.x ?? (travelX ? (safeLeft - margin) / travelX * 100 : 0);
+        const y = chatPosition?.y ?? (travelY ? (safeTop - margin) / travelY * 100 : 0);
+
+        shell.style.left = `${safeLeft}px`;
+        shell.style.top = `${safeTop}px`;
+        horizontalRange.value = String(Math.round(x));
+        verticalRange.value = String(Math.round(y));
+        horizontalValue.value = `${Math.round(x)}%`;
+        verticalValue.value = `${Math.round(y)}%`;
+        positionSettingsPanel();
+    }
+
+    function restoreChatPosition() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(POSITION_STORAGE_KEY));
+
+            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+                chatPosition = {
+                    x: Math.min(100, Math.max(0, saved.x)),
+                    y: Math.min(100, Math.max(0, saved.y))
+                };
+            }
+        } catch (_) {
+        }
+
+        applyChatPosition();
+    }
 
     function hexToRgb(value) {
         if (typeof value !== 'string' || !HEX_COLOR.test(value.trim())) return null;
@@ -384,6 +514,7 @@
         const shouldShow = state.open && shown.length > 0;
         commandPanel.classList.toggle('is-visible', shouldShow);
         if (shouldShow) {
+            closeSizePanel();
             closeEmojiPicker();
             rpPanel.classList.remove('is-visible');
         }
@@ -404,6 +535,7 @@
     }
 
     function setMode(mode, toggleRP = false) {
+        closeSizePanel();
         const wasRP = state.mode === 'rp';
         state.mode = mode;
 
@@ -471,6 +603,7 @@
     }
 
     function openEmojiPicker() {
+        closeSizePanel();
         rpPanel.classList.remove('is-visible');
         commandPanel.classList.remove('is-visible');
         emojiPicker.classList.add('is-visible');
@@ -485,6 +618,7 @@
     }
 
     function openChat() {
+        closeSizePanel();
         state.open = true;
         shell.classList.add('is-open');
         updateVisibility();
@@ -496,6 +630,7 @@
     }
 
     function closeChat(notify = false) {
+        closeSizePanel();
         state.open = false;
         shell.classList.remove('is-open');
         commandPanel.classList.remove('is-visible');
@@ -510,6 +645,8 @@
     async function submit() {
         const text = input.value.trim();
         if (!text) return;
+
+        closeSizePanel();
 
         state.history.push(text);
         if (state.history.length > 50) state.history.shift();
@@ -526,6 +663,78 @@
         event.preventDefault();
         submit();
     });
+
+    sizeButton.addEventListener('click', () => {
+        if (!sizePanel.hidden) {
+            closeSizePanel();
+            input.focus();
+            return;
+        }
+
+        closeEmojiPicker();
+        rpPanel.classList.remove('is-visible');
+        commandPanel.classList.remove('is-visible');
+        sizePanel.hidden = false;
+        sizeButton.setAttribute('aria-expanded', 'true');
+        applyChatPosition();
+        sizeRange.focus();
+    });
+
+    sizeRange.addEventListener('input', () => {
+        applyChatSize(sizeRange.value, true);
+        applyChatPosition();
+    });
+
+    for (const range of [horizontalRange, verticalRange]) {
+        range.addEventListener('input', () => {
+            chatPosition = {
+                x: Number(horizontalRange.value),
+                y: Number(verticalRange.value)
+            };
+            applyChatPosition();
+
+            try {
+                localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(chatPosition));
+            } catch (_) {
+            }
+        });
+    }
+
+    sizePanel.addEventListener('pointerdown', (event) => {
+        if (event.target.matches('input[type="range"]')) {
+            adjustingLayout = true;
+        }
+    });
+
+    for (const eventName of ['pointerup', 'pointercancel']) {
+        document.addEventListener(eventName, () => {
+            adjustingLayout = false;
+            positionSettingsPanel();
+        });
+    }
+
+    resetPositionButton.addEventListener('click', () => {
+        chatPosition = null;
+
+        try {
+            localStorage.removeItem(POSITION_STORAGE_KEY);
+        } catch (_) {
+        }
+
+        applyChatPosition();
+    });
+
+    window.addEventListener('resize', applyChatPosition);
+    new ResizeObserver(applyChatPosition).observe(shell);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !sizePanel.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeSizePanel();
+            input.focus();
+        }
+    }, true);
 
     modeButtons.forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode, true)));
 
@@ -588,6 +797,12 @@
     });
 
     document.addEventListener('pointerdown', (event) => {
+        if (!sizePanel.hidden
+            && !sizePanel.contains(event.target)
+            && !sizeButton.contains(event.target)) {
+            closeSizePanel();
+        }
+
         if (!state.open || !emojiPicker.classList.contains('is-visible')) return;
         if (emojiPicker.contains(event.target) || emojiButton.contains(event.target)) return;
         closeEmojiPicker();
@@ -644,6 +859,10 @@
                 break;
         }
     });
+
+    restoreChatSize();
+    restoreChatPosition();
+    applyLocale();
 
     if (typeof GetParentResourceName !== 'function') {
         document.body.classList.add('preview');

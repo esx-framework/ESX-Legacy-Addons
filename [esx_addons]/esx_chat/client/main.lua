@@ -201,6 +201,11 @@ local LOCALE_KEYS = {
     'ui_display_always',
     'ui_display_onMessage',
     'ui_display_hidden',
+    'ui_chat_size',
+    'ui_chat_settings',
+    'ui_chat_horizontal',
+    'ui_chat_vertical',
+    'ui_chat_reset',
 }
 
 local function getUILocale()

@@ -58,4 +58,9 @@ Locales['el'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Μέγεθος συνομιλίας',
+    ['ui_chat_settings'] = 'Ρυθμίσεις συνομιλίας',
+    ['ui_chat_horizontal'] = 'Οριζόντια θέση',
+    ['ui_chat_vertical'] = 'Κατακόρυφη θέση',
+    ['ui_chat_reset'] = 'Επαναφορά θέσης',
 }

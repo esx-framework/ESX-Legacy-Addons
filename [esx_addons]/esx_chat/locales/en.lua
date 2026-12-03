@@ -61,6 +61,11 @@ Locales['en'] = {
     ['ui_display_always'] = 'Always visible',
     ['ui_display_onMessage'] = 'Visible on new messages',
     ['ui_display_hidden'] = 'Hidden',
+    ['ui_chat_size'] = 'Chat size',
+    ['ui_chat_settings'] = 'Chat settings',
+    ['ui_chat_horizontal'] = 'Horizontal position',
+    ['ui_chat_vertical'] = 'Vertical position',
+    ['ui_chat_reset'] = 'Reset position',
 }
 
 return Locales['en']
