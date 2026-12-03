@@ -121,7 +121,7 @@ function OpenShopMenu()
                                         ESX.CloseContext()
                                         TriggerServerEvent('esx_clotheshop:saveOutfit', outfitName, skin)
 
-                                        ESX.ShowNotification(TranslateCap('saved_outfit'))
+                                        ESX.ShowNotification(TranslateCap('saved_outfit'), 'success', nil, TranslateCap('notification_title'), nil)
                                     end)
                                 end, function()
                                     hasAlreadyEnteredMarker = false

@@ -189,7 +189,7 @@ if Config.Drain.Enabled then
         ClearPedTasks(PlayerPedId())
         RemoveAnimDict(DRAIN_DICT)
         Fuel.setBusy('drain', false)
-        ESX.ShowNotification(_U(message))
+        ESX.ShowNotification(_U(message), 'success', nil, _U('notification_title'), nil)
     end
 
     ---@param vehicle integer

@@ -38,7 +38,7 @@ local amount                         = 100
 local closestPlayer, closestDistance = ESX.Game.GetClosestPlayer()
 
 if closestPlayer == -1 or closestDistance > 3.0 then
-	ESX.ShowNotification('There\'s no players nearby!')
+	ESX.ShowNotification('There\'s no players nearby!', nil, nil, nil, nil)
 else
 	TriggerServerEvent('esx_billing:sendBill', GetPlayerServerId(closestPlayer), 'society_taxi', 'Taxi', amount)
 end

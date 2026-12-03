@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Weapon Shop',
     ['license_shop_title'] = 'License Shop',
     ['weapon_shop_menu_title'] = 'Weapon Shop',
     ['weapon_shop_menu_description'] = 'Buy Weapons',

@@ -165,7 +165,7 @@ xLib.addKeybind({
             local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
 
             if vehicle == 0 then
-                return ESX.ShowNotification(S.translate('dealership_vehicle_required'), 'error', nil, S.translate('dealership_title'))
+                return ESX.ShowNotification(S.translate('dealership_vehicle_required'), 'error', nil, S.translate('dealership_title'), nil)
             end
 
             S.openShop(nearest.shop.id, nil, nearest.action, GetVehicleNumberPlateText(vehicle))

@@ -13,7 +13,7 @@ local generation = 0
 local function notify(response)
     local message = type(response) == 'table' and response.message or translate('unavailable')
 
-    ESX.ShowNotification(message, 'error', nil, translate('rental_title'))
+    ESX.ShowNotification(message, 'error', nil, translate('rental_title'), nil)
 end
 
 local function closeMenu()
@@ -140,7 +140,7 @@ local function receiveVehicle(response)
     end
 
     if epoch ~= generation or not ESX.PlayerLoaded or vehicle == 0 or not DoesEntityExist(vehicle) or GetEntityModel(vehicle) ~= joaat(response.model) or not activeLease or activeLease.plate ~= response.plate then
-        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'), nil)
         return
     end
 
@@ -169,7 +169,7 @@ local function receiveVehicle(response)
         or activeLease.plate ~= response.plate
         or IsEntityDead(PlayerPedId())
     then
-        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'), nil)
         return
     end
 
@@ -182,11 +182,11 @@ local function receiveVehicle(response)
     SetPedIntoVehicle(PlayerPedId(), vehicle, -1)
 
     if GetVehiclePedIsIn(PlayerPedId(), false) ~= vehicle then
-        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'))
+        ESX.ShowNotification(translate('rental_delivery_failed'), 'error', nil, translate('rental_title'), nil)
         return
     end
 
-    ESX.ShowNotification(translate('rental_success'), 'success', nil, translate('rental_title'))
+    ESX.ShowNotification(translate('rental_success'), 'success', nil, translate('rental_title'), nil)
 end
 
 local function perform(event, request)
@@ -285,7 +285,7 @@ RegisterNetEvent('esx_vehiclerental:ended', function(reason)
     local message = translate(reason == 'returned' and 'rental_returned' or 'rental_expired')
     local notifyType = reason == 'returned' and 'success' or 'info'
 
-    ESX.ShowNotification(message, notifyType, nil, translate('rental_title'))
+    ESX.ShowNotification(message, notifyType, nil, translate('rental_title'), nil)
 end)
 
 RegisterNetEvent('esx:playerLoaded', function()

@@ -41,7 +41,7 @@ Utils = {
             return
         end
 
-        ESX.ShowNotification(Translate('driving_' .. (state and 'activated' or 'deactivated')), 5000, 'info')
+        ESX.ShowNotification(Translate('driving_' .. (state and 'activated' or 'deactivated')), 'info', 5000, TranslateCap('notification_title'), nil)
     end,
     IsSteering = function(self)
         return math.abs(GetVehicleSteeringAngle(self.vehicle)) > 10.0

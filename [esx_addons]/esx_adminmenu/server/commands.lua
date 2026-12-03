@@ -248,7 +248,7 @@ ESX.RegisterCommand(
                 plate,
                 encoded,
             }, function()
-                xPlayer.showNotification('Vehicle registered to you.')
+                xPlayer.showNotification('Vehicle registered to you.', 'success', nil, TranslateCap('notification_title'), nil)
             end)
         end, {
             model = model,

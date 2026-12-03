@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Los Santos Customs',
     ['by_default'] = 'default',
     ['installed'] = 'installed',
     ['already_own'] = 'you already own: %s',

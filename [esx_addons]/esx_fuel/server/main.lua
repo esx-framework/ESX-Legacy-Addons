@@ -509,7 +509,7 @@ ESX.RegisterCommand(
 
         getStation(stationIndex).priceMultiplier = math.floor(percent) / 100
         saveStation(stationIndex)
-        xPlayer.showNotification(TranslateCap('price_set', math.floor(percent)))
+        xPlayer.showNotification(TranslateCap('price_set', math.floor(percent)), 'success', nil, TranslateCap('notification_title'), nil)
     end,
     false,
     {

@@ -1,4 +1,5 @@
 Locales['en'] = {
+    radial_notification_title = 'Accessory Manager',
     radial_title = 'Accessories',
     radial_watches = 'Watch',
     radial_glasses = 'Glasses',

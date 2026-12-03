@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Billing',
     ['invoices'] = 'invoices',
     ['invoices_item'] = '$%s',
     ['received_invoice'] = 'you have just ~r~received an invoice',

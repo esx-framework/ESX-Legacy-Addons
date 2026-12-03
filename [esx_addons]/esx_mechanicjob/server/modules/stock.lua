@@ -33,7 +33,7 @@ AddEventHandler('esx_mechanicjob:getStockItem', function(itemName, count)
         local item = inventory.getItem(itemName)
 
         if not item then
-            xPlayer.showNotification(TranslateCap('invalid_quantity'))
+            xPlayer.showNotification(TranslateCap('invalid_quantity'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -41,12 +41,12 @@ AddEventHandler('esx_mechanicjob:getStockItem', function(itemName, count)
             if xPlayer.canCarryItem(itemName, count) then
                 inventory.removeItem(itemName, count)
                 xPlayer.addInventoryItem(itemName, count)
-                xPlayer.showNotification(TranslateCap('have_withdrawn', count, item.label))
+                xPlayer.showNotification(TranslateCap('have_withdrawn', count, item.label), 'success', nil, TranslateCap('notification_title'), nil)
             else
-                xPlayer.showNotification(TranslateCap('player_cannot_hold'))
+                xPlayer.showNotification(TranslateCap('player_cannot_hold'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            xPlayer.showNotification(TranslateCap('invalid_quantity'))
+            xPlayer.showNotification(TranslateCap('invalid_quantity'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -102,7 +102,7 @@ AddEventHandler('esx_mechanicjob:putStockItems', function(itemName, count)
         local item = inventory.getItem(itemName)
 
         if not item then
-            xPlayer.showNotification(TranslateCap('invalid_quantity'))
+            xPlayer.showNotification(TranslateCap('invalid_quantity'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -112,9 +112,9 @@ AddEventHandler('esx_mechanicjob:putStockItems', function(itemName, count)
         if count <= playerItemCount then
             xPlayer.removeInventoryItem(itemName, count)
             inventory.addItem(itemName, count)
-            xPlayer.showNotification(TranslateCap('have_deposited', count, item.label))
+            xPlayer.showNotification(TranslateCap('have_deposited', count, item.label), 'success', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('invalid_quantity'))
+            xPlayer.showNotification(TranslateCap('invalid_quantity'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)

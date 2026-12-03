@@ -18,7 +18,7 @@ local function showBillsMenu(afterId, history)
                 end)
             end
 
-            return ESX.ShowNotification(TranslateCap('no_invoices'))
+            return ESX.ShowNotification(TranslateCap('no_invoices'), 'info', nil, TranslateCap('notification_title'), nil)
         end
 
         local elements = {
@@ -101,7 +101,7 @@ RegisterNetEvent('esx_billing:confirmHighBill', function(token, label, amount, s
         { icon = 'fas fa-times', title = 'Decline invoice', value = false },
     }
 
-    ESX.ShowNotification(('High invoice from %s requires confirmation'):format(senderName or 'unknown'))
+    ESX.ShowNotification(('High invoice from %s requires confirmation'):format(senderName or 'unknown'), 'info', nil, TranslateCap('notification_title'), nil)
 
     ESX.OpenContext('right', elements, function(menu, element)
         if element.value == nil then

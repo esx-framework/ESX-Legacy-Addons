@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Taxi Job',
     -- cloakroom
     ['cloakroom_menu'] = 'cloakroom',
     ['cloakroom_prompt'] = 'press [E] to access the Cloakroom.',

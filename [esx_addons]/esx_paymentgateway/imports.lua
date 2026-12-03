@@ -72,26 +72,26 @@ function PaymentGateway.NotifyFailure(reason, message)
     end
 
     if reason == 'payment_unavailable' then
-        ESX.ShowNotification('Payment service unavailable. Please contact server staff.', 'error')
+        ESX.ShowNotification('Payment service unavailable. Please contact server staff.', 'error', nil, nil, nil)
         return
     end
 
     if reason == 'unconfirmed' then
-        ESX.ShowNotification('Payment not confirmed. Check your purchase before paying again.', 'error')
+        ESX.ShowNotification('Payment not confirmed. Check your purchase before paying again.', 'error', nil, nil, nil)
         return
     end
 
     if reason == 'insufficient_funds' then
-        ESX.ShowNotification(message)
+        ESX.ShowNotification(message, nil, nil, nil, nil)
         return
     end
 
     if reason == 'not_near_shop' then
-        ESX.ShowNotification('You are too far from this shop.', 'error')
+        ESX.ShowNotification('You are too far from this shop.', 'error', nil, nil, nil)
         return
     end
 
-    ESX.ShowNotification('Purchase could not be completed. Please try again.', 'error')
+    ESX.ShowNotification('Purchase could not be completed. Please try again.', 'error', nil, nil, nil)
 end
 
 function PaymentGateway.Select(request)

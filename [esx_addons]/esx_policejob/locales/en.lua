@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Police',
     -- Cloakroom
     ['cloakroom'] = 'locker room',
     ['citizen_wear'] = 'civilian Outfit',

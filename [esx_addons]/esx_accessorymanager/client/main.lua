@@ -47,7 +47,7 @@ function Radial.Open()
     end
 
     if not Wardrobe.IsSupported() then
-        ESX.ShowNotification(Accessories.Translate('unsupported'))
+        ESX.ShowNotification(Accessories.Translate('unsupported'), 'error', nil, Accessories.Translate('notification_title'), nil)
         return
     end
 

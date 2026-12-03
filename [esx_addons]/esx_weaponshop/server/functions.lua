@@ -85,7 +85,7 @@ function CanPayForWeapon(xPlayer, isBlackMarket, price, account)
     local balance = selected and xPlayer.getAccount(selected)
 
     if not amount or not balance or balance.money < amount then
-        xPlayer.showNotification(TranslateCap(isBlackMarket and 'not_enough_black' or 'not_enough'))
+        xPlayer.showNotification(TranslateCap(isBlackMarket and 'not_enough_black' or 'not_enough'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 

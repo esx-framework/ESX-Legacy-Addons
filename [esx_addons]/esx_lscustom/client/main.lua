@@ -161,7 +161,7 @@ local function HandleCartPurchaseResult(success, message, paidProps)
 
     if not success then
         message = message or TranslateCap('purchase_invalid')
-        ESX.ShowNotification(message)
+        ESX.ShowNotification(message, nil, nil, nil, nil)
 
         if nuiIsOpen then
             SendNUIMessage({
@@ -182,7 +182,7 @@ local function HandleCartPurchaseResult(success, message, paidProps)
         RestoreVehicleProps(vehicle, paidProps)
     end
 
-    ESX.ShowNotification(message or TranslateCap('purchased'))
+    ESX.ShowNotification(message or TranslateCap('purchased'), 'success', nil, TranslateCap('notification_title'), nil)
     CloseWorkshop(true)
 end
 
@@ -385,7 +385,7 @@ local function CheckoutCart()
     local cart = GetCartList()
 
     if #cart == 0 or GetCartTotal() <= 0 then
-        ESX.ShowNotification(TranslateCap('cart_no_changes'))
+        ESX.ShowNotification(TranslateCap('cart_no_changes'), 'error', nil, TranslateCap('notification_title'), nil)
 
         if nuiIsOpen then
             SendNUIMessage({ action = 'toast', message = TranslateCap('cart_no_changes') })
@@ -468,7 +468,7 @@ local function HandleWorkshopAction(current, parent)
         ClearCart()
         cartPreviewProps = myCar
         RestoreVehicleProps(vehicle, myCar)
-        ESX.ShowNotification(TranslateCap('cart_cleared'))
+        ESX.ShowNotification(TranslateCap('cart_cleared'), 'success', nil, TranslateCap('notification_title'), nil)
         GetAction({ value = parent or 'main' })
         return true
     elseif current.value == 'vehicleStats' then

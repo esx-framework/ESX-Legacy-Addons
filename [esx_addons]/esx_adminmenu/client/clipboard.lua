@@ -22,7 +22,7 @@ local function finish(success, silent, releaseFocus)
     end
 
     if not silent then
-        ESX.ShowNotification(Translate(success and 'copied_to_clipboard' or 'clipboard_failed'), success and 'success' or 'error')
+        ESX.ShowNotification(Translate(success and 'copied_to_clipboard' or 'clipboard_failed'), success and 'success' or 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 
@@ -35,7 +35,7 @@ RegisterNetEvent('esx-adminmenu:client:copyToClipboard', function(text)
     print('[esx_adminmenu] ' .. text)
 
     if pending or (IsNuiFocused() and not AdminOpen) then
-        ESX.ShowNotification(Translate('clipboard_busy'), 'error')
+        ESX.ShowNotification(Translate('clipboard_busy'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 

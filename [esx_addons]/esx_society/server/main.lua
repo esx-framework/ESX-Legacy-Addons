@@ -187,7 +187,7 @@ AddEventHandler('esx_society:checkSocietyBalance', function(society)
     end
 
     TriggerEvent('esx_addonaccount:getSharedAccount', society.account, function(account)
-        TriggerClientEvent('esx:showNotification', xPlayer.src, TranslateCap('check_balance', ESX.Math.GroupDigits(account.money)))
+        TriggerClientEvent('esx:showNotification', xPlayer.src, TranslateCap('check_balance', ESX.Math.GroupDigits(account.money)), 'info', nil, TranslateCap('notification_title'), nil)
     end)
 end)
 
@@ -211,7 +211,7 @@ AddEventHandler('esx_society:withdrawMoney', function(societyName, amount)
     amount = getValidAmount(amount)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if not hasSocietyBossAccess(xPlayer, society) then
@@ -226,9 +226,9 @@ AddEventHandler('esx_society:withdrawMoney', function(societyName, amount)
         if account.money >= amount then
             account.removeMoney(amount)
             xPlayer.addMoney(amount, TranslateCap('money_add_reason'))
-            xPlayer.showNotification(TranslateCap('have_withdrawn', ESX.Math.GroupDigits(amount)))
+            xPlayer.showNotification(TranslateCap('have_withdrawn', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('invalid_amount'))
+            xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -253,7 +253,7 @@ AddEventHandler('esx_society:depositMoney', function(societyName, amount)
     amount = getValidAmount(amount)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if xPlayer.getJob().name ~= society.name then
@@ -267,11 +267,11 @@ AddEventHandler('esx_society:depositMoney', function(societyName, amount)
             end
 
             xPlayer.removeMoney(amount, TranslateCap('money_remove_reason'))
-            xPlayer.showNotification(TranslateCap('have_deposited', ESX.Math.GroupDigits(amount)))
+            xPlayer.showNotification(TranslateCap('have_deposited', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
             account.addMoney(amount)
         end)
     else
-        xPlayer.showNotification(TranslateCap('invalid_amount'))
+        xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 
@@ -292,7 +292,7 @@ AddEventHandler('esx_society:washMoney', function(society, amount)
     local registeredSociety = GetSociety(society)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if not registeredSociety or not hasSocietyBossAccess(xPlayer, registeredSociety) then
@@ -300,9 +300,9 @@ AddEventHandler('esx_society:washMoney', function(society, amount)
     end
 
     if account and account.money >= amount and SocietyEconomy.queue(xPlayer, society, amount) then
-        xPlayer.showNotification(TranslateCap('you_have', ESX.Math.GroupDigits(amount)))
+        xPlayer.showNotification(TranslateCap('you_have', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
     else
-        xPlayer.showNotification(TranslateCap('invalid_amount'))
+        xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 
@@ -441,14 +441,14 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
     local xTargetName, xTargetJob = xTarget.getName(), xTarget.getJob()
 
     if actionType == 'hire' then
-        xTarget.showNotification(TranslateCap('you_have_been_hired', job))
-        xPlayer.showNotification(TranslateCap('you_have_hired', xTargetName))
+        xTarget.showNotification(TranslateCap('you_have_been_hired', job), 'info', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_hired', xTargetName), 'info', nil, TranslateCap('notification_title'), nil)
     elseif actionType == 'promote' then
-        xTarget.showNotification(TranslateCap('you_have_been_promoted'))
-        xPlayer.showNotification(TranslateCap('you_have_promoted', xTargetName, xTargetJob.grade_label))
+        xTarget.showNotification(TranslateCap('you_have_been_promoted'), 'info', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_promoted', xTargetName, xTargetJob.grade_label), 'info', nil, TranslateCap('notification_title'), nil)
     elseif actionType == 'fire' then
-        xTarget.showNotification(TranslateCap('you_have_been_fired', xTargetJob.label))
-        xPlayer.showNotification(TranslateCap('you_have_fired', xTargetName))
+        xTarget.showNotification(TranslateCap('you_have_been_fired', xTargetJob.label), 'error', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_fired', xTargetName), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     cb(true)
@@ -627,7 +627,7 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     local cooldownLeft = uniformSaveLimiter:retryAfter(job)
 
     if uniformSaveInFlight[job] or cooldownLeft > 0 then
-        xPlayer.showNotification(TranslateCap('uniform_cooldown', math.max(1, math.ceil(math.max(cooldownLeft, 0) / 1000))))
+        xPlayer.showNotification(TranslateCap('uniform_cooldown', math.max(1, math.ceil(math.max(cooldownLeft, 0) / 1000))), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -635,14 +635,14 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     local column = uniform and UNIFORM_COLUMNS[skin.sex] or nil
 
     if not column or not uniform then
-        xPlayer.showNotification(TranslateCap('uniform_failed'))
+        xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
     local identitySex = getIdentitySex(xPlayer)
 
     if identitySex and identitySex ~= skin.sex then
-        xPlayer.showNotification(TranslateCap('uniform_failed'))
+        xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -686,7 +686,7 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     end
 
     if not changed then
-        xPlayer.showNotification(TranslateCap('uniform_unchanged', gradeLabel))
+        xPlayer.showNotification(TranslateCap('uniform_unchanged', gradeLabel), 'info', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -706,17 +706,17 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
 
         if not affectedRows or affectedRows == 0 then
             uniformSaveLimiter:reset(job)
-            xPlayer.showNotification(TranslateCap('uniform_failed'))
+            xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
             return cb(false)
         end
 
         if not refreshJobOrFallback(job) then
             uniformSaveLimiter:reset(job)
-            xPlayer.showNotification(TranslateCap('uniform_failed'))
+            xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
             return cb(false)
         end
 
-        xPlayer.showNotification(TranslateCap('uniform_saved', gradeLabel))
+        xPlayer.showNotification(TranslateCap('uniform_saved', gradeLabel), 'info', nil, TranslateCap('notification_title'), nil)
         cb(true)
     end)
 end)

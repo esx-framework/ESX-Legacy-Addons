@@ -55,7 +55,7 @@ function OpenShopMenu()
                     TriggerEvent('skinchanger:loadSkin', cachedSkin)
 
                     if reason == 'insufficient_funds' then
-                        ESX.ShowNotification(TranslateCap('not_enough_money'))
+                        ESX.ShowNotification(TranslateCap('not_enough_money'), 'error', nil, TranslateCap('notification_title'), nil)
                     else
                         PaymentGateway.NotifyFailure(reason, TranslateCap('purchase_failed'))
                     end

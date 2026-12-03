@@ -993,7 +993,7 @@ registerPropertyCallback('esx_property:attemptSellToPlayer', function(source, cb
     end)
 
     TriggerClientEvent('esx_property:receivePropertyOffer', xTarget.source, token, xPlayer.getName(), Property.setName ~= '' and Property.setName or Property.Name, Price)
-    xPlayer.showNotification('Property sale offer sent.', 'success')
+    xPlayer.showNotification('Property sale offer sent.', 'success', nil, nil, nil)
     cb(true)
 end)
 
@@ -1023,7 +1023,7 @@ registerPropertyCallback('esx_property:respondToSaleOffer', function(source, cb,
         end
 
         if xSeller then
-            xSeller.showNotification('Property sale declined.', 'error')
+            xSeller.showNotification('Property sale declined.', 'error', nil, nil, nil)
         end
 
         return cb(false)
@@ -1138,7 +1138,7 @@ registerPropertyCallback('esx_property:respondToSaleOffer', function(source, cb,
     PropertyLocks[PropertyId] = nil
 
     if xSeller then
-        xSeller.showNotification('Property sale accepted.', 'success')
+        xSeller.showNotification('Property sale accepted.', 'success', nil, nil, nil)
     end
 
     cb(true)
@@ -1499,7 +1499,7 @@ registerPropertyCallback('esx_property:KnockOnDoor', function(source, cb, Proper
     if Owner then
         for i = 1, #Property.plysinside do
             if Property.plysinside[i] == Owner.source then
-                Owner.showNotification(TranslateCap('knocking'), 'info')
+                Owner.showNotification(TranslateCap('knocking'), 'info', nil, nil, nil)
                 Log('Player Knocked On Door', 3640511, {
                     {
                         name = '**Property Name**',
@@ -1756,7 +1756,7 @@ registerPropertyCallback('esx_property:evictOwner', function(source, cb, Propert
         local xOwner = ESX.GetPlayerFromIdentifier(Properties[PropertyId].Owner)
 
         if xOwner then
-            xOwner.showNotification('Your Have Been ~r~Evicted~s~.', 'error')
+            xOwner.showNotification('Your Have Been ~r~Evicted~s~.', 'error', nil, nil, nil)
         end
 
         local pName = Properties[PropertyId].OwnerName
@@ -1828,7 +1828,7 @@ registerPropertyCallback('esx_property:CanRaid', function(source, cb, PropertyId
         local itemCount = item and item.count or 0
 
         if itemCount < required.ItemCount then
-            xPlayer.showNotification(TranslateCap('raid_notify_error', required.ItemCount, required.name), 'error')
+            xPlayer.showNotification(TranslateCap('raid_notify_error', required.ItemCount, required.name), 'error', nil, nil, nil)
             return cb(false)
         end
 
@@ -1845,7 +1845,7 @@ registerPropertyCallback('esx_property:CanRaid', function(source, cb, PropertyId
         local xOwner = ESX.GetPlayerFromIdentifier(Property.Owner)
 
         if xOwner then
-            xOwner.showNotification(TranslateCap('raid_notify_success'), 'error')
+            xOwner.showNotification(TranslateCap('raid_notify_success'), 'error', nil, nil, nil)
         end
 
         Wait(15000)
@@ -2114,16 +2114,16 @@ registerPropertyCallback('esx_property:GiveKey', function(source, cb, property, 
 
         if not Properties[property].Keys[id] then
             Property.Keys[id] = { name = xTarget.getName(), identifier = id }
-            xTarget.showNotification(TranslateCap('you_granted', Property.Name), 'success')
+            xTarget.showNotification(TranslateCap('you_granted', Property.Name), 'success', nil, nil, nil)
             xTarget.triggerEvent('esx_property:giveKeyAccess', property)
             SyncPropertiesAndSave('Property key given', property)
             cb(true)
         else
-            xPlayer.showNotification(TranslateCap('already_has'), 'error')
+            xPlayer.showNotification(TranslateCap('already_has'), 'error', nil, nil, nil)
             cb(false)
         end
     else
-        xPlayer.showNotification(TranslateCap('do_not_own'), 'error')
+        xPlayer.showNotification(TranslateCap('do_not_own'), 'error', nil, nil, nil)
         cb(false)
     end
 
@@ -2157,12 +2157,12 @@ registerPropertyCallback('esx_property:StoreVehicle', function(source, cb, Prope
     end
 
     if not hasPropertyAccess(xPlayer, Property) then
-        xPlayer.showNotification(TranslateCap('cannot_access_property'), 'error')
+        xPlayer.showNotification(TranslateCap('cannot_access_property'), 'error', nil, nil, nil)
         return cb(false)
     end
 
     if not Property.garage or not Property.garage.enabled or not isNearPropertyGarage(source, Property) then
-        xPlayer.showNotification(TranslateCap('garage_not_enabled'), 'error')
+        xPlayer.showNotification(TranslateCap('garage_not_enabled'), 'error', nil, nil, nil)
         return cb(false)
     end
 
@@ -2284,11 +2284,11 @@ registerPropertyCallback('esx_property:AccessGarage', function(source, cb, Prope
         if Property.garage and Property.garage.enabled and isNearPropertyGarage(source, Property) then
             cb(Property.garage.StoredVehicles)
         else
-            xPlayer.showNotification(TranslateCap('garage_not_enabled'), 'error')
+            xPlayer.showNotification(TranslateCap('garage_not_enabled'), 'error', nil, nil, nil)
             cb(false)
         end
     else
-        xPlayer.showNotification(TranslateCap('cannot_access_property'), 'error')
+        xPlayer.showNotification(TranslateCap('cannot_access_property'), 'error', nil, nil, nil)
         cb(false)
     end
 
@@ -2331,21 +2331,21 @@ registerPropertyCallback('esx_property:RemoveKey', function(source, cb, property
                 Properties[property].Keys[player] = nil
 
                 if xTarget then
-                    xTarget.showNotification(TranslateCap('key_revoked', Property.Name), 'error')
+                    xTarget.showNotification(TranslateCap('key_revoked', Property.Name), 'error', nil, nil, nil)
                     xTarget.triggerEvent('esx_property:RemoveKey', property)
                 end
 
                 SyncPropertiesAndSave('Property key removed', property)
                 cb(true)
             else
-                xPlayer.showNotification(TranslateCap('no_keys'), 'error')
+                xPlayer.showNotification(TranslateCap('no_keys'), 'error', nil, nil, nil)
                 cb(false)
             end
         else
             cb(false)
         end
     else
-        xPlayer.showNotification(TranslateCap('do_not_own'), 'error')
+        xPlayer.showNotification(TranslateCap('do_not_own'), 'error', nil, nil, nil)
         cb(false)
     end
 end)

@@ -473,10 +473,10 @@ local function showStoreError(result)
     local locale = result and STORE_ERROR_LOCALES[result.error]
 
     if locale then
-        return ESX.ShowNotification(TranslateCap(locale), 'error')
+        return ESX.ShowNotification(TranslateCap(locale), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
-    ESX.ShowNotification(TranslateCap('cannot_store'), 'error')
+    ESX.ShowNotification(TranslateCap('cannot_store'), 'error', nil, TranslateCap('notification_title'), nil)
 end
 
 ---@param data table?
@@ -554,7 +554,7 @@ local function openMenu()
             return
         end
 
-        return ESX.ShowNotification(TranslateCap('cannot_access_garage'), 'error')
+        return ESX.ShowNotification(TranslateCap('cannot_access_garage'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     local garage = loc.garage
@@ -627,7 +627,7 @@ local function storeCurrentVehicle()
     local vehicle = GetVehiclePedIsIn(ped, false)
 
     if vehicle == 0 then
-        return ESX.ShowNotification(TranslateCap('not_in_vehicle'), 'error')
+        return ESX.ShowNotification(TranslateCap('not_in_vehicle'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     local props = xLib.game.getVehicleProperties(vehicle)
@@ -656,7 +656,7 @@ local function storeCurrentVehicle()
             end)
         end
 
-        ESX.ShowNotification(TranslateCap('veh_stored'), 'success')
+        ESX.ShowNotification(TranslateCap('veh_stored'), 'success', nil, TranslateCap('notification_title'), nil)
     else
         showStoreError(result)
     end

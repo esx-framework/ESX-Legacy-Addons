@@ -77,6 +77,6 @@ end
 
 function Rental.notify(lease, key)
     if Rental.current(lease.source, lease.player) then
-        TriggerClientEvent('esx:showNotification', lease.source, Rental.translate(key), 'info', nil, Rental.translate('rental_title'))
+        TriggerClientEvent('esx:showNotification', lease.source, Rental.translate(key), 'info', nil, Rental.translate('rental_title'), nil)
     end
 end

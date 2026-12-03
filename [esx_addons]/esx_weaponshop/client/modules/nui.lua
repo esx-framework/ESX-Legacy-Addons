@@ -393,7 +393,7 @@ xLib.nui.register('buyUpgrade', function(data, reply)
 
     if bought then
         PlaySoundFrontend(-1, 'WEAPON_PURCHASE', 'HUD_AMMO_SHOP_SOUNDSET', false)
-        ESX.ShowNotification(TranslateCap('upgrade_bought'))
+        ESX.ShowNotification(TranslateCap('upgrade_bought'), 'info', nil, TranslateCap('notification_title'), nil)
         SyncBoughtUpgradeToPed(data)
 
         if currentShop == shop then

@@ -211,7 +211,7 @@ local function settleCaution(playerId, amount, ratio, paymentAccount)
             PaymentGateway.Refund(xPlayer, paymentAccount or 'bank', toGive, 'Caution Return')
         end
 
-        xPlayer.showNotification(TranslateCap('bank_deposit_returned', ESX.Math.GroupDigits(toGive)))
+        xPlayer.showNotification(TranslateCap('bank_deposit_returned', ESX.Math.GroupDigits(toGive)), nil, nil, nil, nil)
     end)
 end
 
@@ -324,11 +324,11 @@ CreateThread(function()
                             end
 
                             if v.name ~= TranslateCap('delivery') and itemQtty >= (tonumber(v.max) or 0) then
-                                xPlayer.showNotification(TranslateCap('max_limit', v.name))
+                                xPlayer.showNotification(TranslateCap('max_limit', v.name), nil, nil, nil, nil)
                                 playersWorking[playerId] = nil
                                 break
                             elseif requiresItem and requiresItem ~= 'nothing' and requiredItemQtty <= 0 then
-                                xPlayer.showNotification(TranslateCap('not_enough', requiresName or requiresItem))
+                                xPlayer.showNotification(TranslateCap('not_enough', requiresName or requiresItem), nil, nil, nil, nil)
                                 playersWorking[playerId] = nil
                                 break
                             else
@@ -351,7 +351,7 @@ CreateThread(function()
                                                     end
                                                 end
                                             else
-                                                xPlayer.showNotification(TranslateCap('cannot_carry'))
+                                                xPlayer.showNotification(TranslateCap('cannot_carry'), nil, nil, nil, nil)
                                                 playersWorking[playerId] = nil
                                                 break
                                             end
@@ -454,7 +454,7 @@ RegisterNetEvent('esx_jobs:caution', function(cautionType, requestValue, payment
 
         if current then
             if current.pending or not isCautionVehicleLost(current) then
-                xPlayer.showNotification(TranslateCap('vehicle_already_out'))
+                xPlayer.showNotification(TranslateCap('vehicle_already_out'), nil, nil, nil, nil)
                 return
             end
 
@@ -462,7 +462,7 @@ RegisterNetEvent('esx_jobs:caution', function(cautionType, requestValue, payment
         end
 
         if not isSpawnPointClear(spawnPoint) then
-            xPlayer.showNotification(TranslateCap('spawn_blocked'))
+            xPlayer.showNotification(TranslateCap('spawn_blocked'), nil, nil, nil, nil)
             return
         end
 
@@ -483,14 +483,14 @@ RegisterNetEvent('esx_jobs:caution', function(cautionType, requestValue, payment
         end
 
         if not allowedAccount then
-            xPlayer.showNotification(TranslateCap('caution_afford', ESX.Math.GroupDigits(cautionAmount)))
+            xPlayer.showNotification(TranslateCap('caution_afford', ESX.Math.GroupDigits(cautionAmount)), nil, nil, nil, nil)
             return
         end
 
         TriggerEvent('esx_addonaccount:getAccount', 'caution', xPlayer.getIdentifier(), function(account)
             if account and PaymentGateway.Charge(xPlayer, allowedAccount, cautionAmount, 'Job Vehicle Deposit') then
                 account.addMoney(cautionAmount)
-                xPlayer.showNotification(TranslateCap('bank_deposit_taken', ESX.Math.GroupDigits(cautionAmount)))
+                xPlayer.showNotification(TranslateCap('bank_deposit_taken', ESX.Math.GroupDigits(cautionAmount)), nil, nil, nil, nil)
                 spawnCautionVehicle(playerId, entry, spawnPoint, vehicle)
                 return
             end
@@ -498,7 +498,7 @@ RegisterNetEvent('esx_jobs:caution', function(cautionType, requestValue, payment
             clearCaution(playerId, spawner)
 
             if account then
-                xPlayer.showNotification(TranslateCap('caution_afford', ESX.Math.GroupDigits(cautionAmount)))
+                xPlayer.showNotification(TranslateCap('caution_afford', ESX.Math.GroupDigits(cautionAmount)), nil, nil, nil, nil)
             end
         end)
     elseif cautionType == 'give_back' then
@@ -518,7 +518,7 @@ RegisterNetEvent('esx_jobs:caution', function(cautionType, requestValue, payment
         local ped = GetPlayerPed(playerId)
 
         if not entity or GetVehiclePedIsIn(ped, false) ~= entity or GetPedInVehicleSeat(entity, -1) ~= ped then
-            xPlayer.showNotification(TranslateCap('not_your_vehicle'))
+            xPlayer.showNotification(TranslateCap('not_your_vehicle'), nil, nil, nil, nil)
             return
         end
 

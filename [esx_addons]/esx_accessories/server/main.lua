@@ -67,7 +67,7 @@ local function beginAccessoryPurchase(source, accessory, account)
         expires = GetGameTimer() + (Config.PurchaseSessionDuration or 60000),
     }
 
-    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)))
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)), 'success', nil, TranslateCap('notification_title'), nil)
     return true
 end
 

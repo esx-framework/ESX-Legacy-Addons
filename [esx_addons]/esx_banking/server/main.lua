@@ -30,7 +30,7 @@ local function DebugLog(message)
 end
 
 local function Notify(playerId, localeKey, notificationType, ...)
-    TriggerClientEvent('esx:showNotification', playerId, TranslateCap(localeKey, ...), notificationType or 'info')
+    TriggerClientEvent('esx:showNotification', playerId, TranslateCap(localeKey, ...), notificationType or 'info', nil, TranslateCap('notification_title'), nil)
 end
 
 local function GetConfigNumber(key, default)

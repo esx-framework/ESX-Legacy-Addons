@@ -56,7 +56,7 @@ end
 local function handleHose(hose, coords, pressed)
     if not DoesEntityExist(hose.pump) or #(coords - hose.pumpCoords) > Config.Refuel.HoseLength + 1.0 then
         Pump.releaseHose()
-        ESX.ShowNotification(_U('hose_dropped'))
+        ESX.ShowNotification(_U('hose_dropped'), 'error', nil, _U('notification_title'), nil)
         return nil
     end
 

@@ -42,7 +42,7 @@ function OpenMenu()
     ESX.OpenContext('right', elements, function(menu, element)
         if element.value == 'citizen_wear' then
             onDuty = false
-            ESX.ShowNotification(TranslateCap('offduty'), 'success')
+            ESX.ShowNotification(TranslateCap('offduty'), 'success', nil, nil, nil)
             xLib.callback('esx_skin:getPlayerSkin', false, function(skin, jobSkin)
                 local isMale = skin.sex == 0
 
@@ -54,19 +54,19 @@ function OpenMenu()
             end)
         elseif element.value == 'job_wear' then
             onDuty = true
-            ESX.ShowNotification(TranslateCap('onduty'), 'success')
+            ESX.ShowNotification(TranslateCap('onduty'), 'success', nil, nil, nil)
             xLib.callback('esx_skin:getPlayerSkin', false, function(skin, jobSkin)
                 if skin.sex == 0 then
                     if xLib.table.sizeOf(jobSkin.skin_male) >= 1 then
                         TriggerEvent('skinchanger:loadClothes', skin, jobSkin.skin_male)
                     else
-                        ESX.ShowNotification(TranslateCap('no_male_clothing'), 'error')
+                        ESX.ShowNotification(TranslateCap('no_male_clothing'), 'error', nil, nil, nil)
                     end
                 else
                     if xLib.table.sizeOf(jobSkin.skin_female) >= 1 then
                         TriggerEvent('skinchanger:loadClothes', skin, jobSkin.skin_female)
                     else
-                        ESX.ShowNotification(TranslateCap('no_female_clothing'), 'error')
+                        ESX.ShowNotification(TranslateCap('no_female_clothing'), 'error', nil, nil, nil)
                     end
                 end
             end)
@@ -85,7 +85,7 @@ AddEventHandler('esx_jobs:action', function(job, zone, zoneKey)
         local playerPed = PlayerPedId()
 
         if IsPedInAnyVehicle(playerPed, false) then
-            ESX.ShowNotification(TranslateCap('foot_work'))
+            ESX.ShowNotification(TranslateCap('foot_work'), nil, nil, nil, nil)
         else
             TriggerServerEvent('esx_jobs:startWork', zone.Item, zoneKey)
         end
@@ -113,7 +113,7 @@ AddEventHandler('esx_jobs:action', function(job, zone, zoneKey)
         if spawnPoint and vehicle and xLib.game.isSpawnPointClear(spawnPoint.Pos, 5.0) then
             spawnVehicle(zoneKey)
         else
-            ESX.ShowNotification(TranslateCap('spawn_blocked'))
+            ESX.ShowNotification(TranslateCap('spawn_blocked'), nil, nil, nil, nil)
         end
     elseif zone.Type == 'vehdelete' then
         local playerPed = PlayerPedId()
@@ -122,7 +122,7 @@ AddEventHandler('esx_jobs:action', function(job, zone, zoneKey)
             local vehicle = GetVehiclePedIsIn(playerPed, false)
 
             if GetPedInVehicleSeat(vehicle, -1) ~= playerPed then
-                ESX.ShowNotification(TranslateCap('not_your_vehicle'))
+                ESX.ShowNotification(TranslateCap('not_your_vehicle'), nil, nil, nil, nil)
             elseif isJobVehicle(vehicle) then
                 TriggerServerEvent('esx_jobs:caution', 'give_back', zoneKey)
             end
@@ -152,7 +152,7 @@ function nextStep(gps)
         coords = gps,
         route = true,
     })
-    ESX.ShowNotification(TranslateCap('next_point'))
+    ESX.ShowNotification(TranslateCap('next_point'), nil, nil, nil, nil)
 end
 
 AddEventHandler('esx_jobs:hasExitedMarker', function(zone)

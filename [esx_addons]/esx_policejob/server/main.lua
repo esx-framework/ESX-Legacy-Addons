@@ -27,7 +27,7 @@ local function notifyOffDuty(xPlayer)
         return false
     end
 
-    xPlayer.showNotification(TranslateCap('off_duty'))
+    xPlayer.showNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
     return true
 end
 
@@ -149,7 +149,7 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
     amount = itemType == 'item_weapon' and ESX.Math.Round(tonumber(amount) or 0) or getValidCount(amount)
 
     if amount == nil or amount < 0 then
-        return sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+        return sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if itemType == 'item_standard' then
@@ -162,13 +162,13 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             if sourceXPlayer.canCarryItem(itemName, amount) then
                 targetXPlayer.removeInventoryItem(itemName, amount)
                 sourceXPlayer.addInventoryItem(itemName, amount)
-                sourceXPlayer.showNotification(TranslateCap('you_confiscated', amount, sourceItem.label, targetXPlayerName))
-                targetXPlayer.showNotification(TranslateCap('got_confiscated', amount, sourceItem.label, sourceXPlayerName))
+                sourceXPlayer.showNotification(TranslateCap('you_confiscated', amount, sourceItem.label, targetXPlayerName), nil, nil, nil, nil)
+                targetXPlayer.showNotification(TranslateCap('got_confiscated', amount, sourceItem.label, sourceXPlayerName), nil, nil, nil, nil)
             else
-                sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+                sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     elseif itemType == 'item_account' then
         local targetAccount = targetXPlayer.getAccount(itemName)
@@ -178,10 +178,10 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             targetXPlayer.removeAccountMoney(itemName, amount, 'Confiscated')
             sourceXPlayer.addAccountMoney(itemName, amount, 'Confiscated')
 
-            sourceXPlayer.showNotification(TranslateCap('you_confiscated_account', amount, itemName, targetXPlayerName))
-            targetXPlayer.showNotification(TranslateCap('got_confiscated_account', amount, itemName, sourceXPlayerName))
+            sourceXPlayer.showNotification(TranslateCap('you_confiscated_account', amount, itemName, targetXPlayerName), nil, nil, nil, nil)
+            targetXPlayer.showNotification(TranslateCap('got_confiscated_account', amount, itemName, sourceXPlayerName), nil, nil, nil, nil)
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     elseif itemType == 'item_weapon' then
         if amount == nil then
@@ -193,10 +193,10 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             targetXPlayer.removeWeapon(itemName)
             sourceXPlayer.addWeapon(itemName, amount)
 
-            sourceXPlayer.showNotification(TranslateCap('you_confiscated_weapon', ESX.GetWeaponLabel(itemName), targetXPlayerName, amount))
-            targetXPlayer.showNotification(TranslateCap('got_confiscated_weapon', ESX.GetWeaponLabel(itemName), amount, sourceXPlayerName))
+            sourceXPlayer.showNotification(TranslateCap('you_confiscated_weapon', ESX.GetWeaponLabel(itemName), targetXPlayerName, amount), nil, nil, nil, nil)
+            targetXPlayer.showNotification(TranslateCap('got_confiscated_weapon', ESX.GetWeaponLabel(itemName), amount, sourceXPlayerName), nil, nil, nil, nil)
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end
 end)
@@ -291,12 +291,12 @@ AddEventHandler('esx_policejob:getStockItem', function(itemName, count)
             if xPlayer.canCarryItem(itemName, count) then
                 inventory.removeItem(itemName, count)
                 xPlayer.addInventoryItem(itemName, count)
-                xPlayer.showNotification(TranslateCap('have_withdrawn', count, inventoryItem.name))
+                xPlayer.showNotification(TranslateCap('have_withdrawn', count, inventoryItem.name), 'error', nil, TranslateCap('notification_title'), nil)
             else
-                xPlayer.showNotification(TranslateCap('quantity_invalid'))
+                xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            xPlayer.showNotification(TranslateCap('quantity_invalid'))
+            xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -325,9 +325,9 @@ AddEventHandler('esx_policejob:putStockItems', function(itemName, count)
         if sourceItem.count >= count and count > 0 then
             xPlayer.removeInventoryItem(itemName, count)
             inventory.addItem(itemName, count)
-            xPlayer.showNotification(TranslateCap('have_deposited', count, inventoryItem.name))
+            xPlayer.showNotification(TranslateCap('have_deposited', count, inventoryItem.name), 'error', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('quantity_invalid'))
+            xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -343,7 +343,7 @@ xLib.callback.registerCompat('esx_policejob:getOtherPlayerData', function(source
     local job = xPlayer.getJob()
 
     if notify then
-        xPlayer.showNotification(TranslateCap('being_searched'))
+        xPlayer.showNotification(TranslateCap('being_searched'), 'info', nil, TranslateCap('notification_title'), nil)
     end
 
     local data = {

@@ -43,9 +43,9 @@ local function wash()
     local result = xLib.callback.await("carwash:wash", false, account)
     if result.ok then
         SetVehicleDirtLevel(vehicle, 0.0)
-        ESX.ShowNotification("Your car is clean.", "success")
+        ESX.ShowNotification("Your car is clean.", "success", nil, nil, nil)
     else
-        ESX.ShowNotification(result.message or REFUSALS[result.reason] or "The wash did not go through.", "error")
+        ESX.ShowNotification(result.message or REFUSALS[result.reason] or "The wash did not go through.", "error", nil, nil, nil)
     end
 end
 
@@ -129,7 +129,7 @@ local function buy(model)
     end)
 
     if account then
-        ESX.ShowNotification(("Your %s is waiting outside."):format(car.label), "success")
+        ESX.ShowNotification(("Your %s is waiting outside."):format(car.label), "success", nil, nil, nil)
     end
 end
 

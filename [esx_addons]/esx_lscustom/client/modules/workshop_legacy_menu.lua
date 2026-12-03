@@ -30,12 +30,12 @@ function OpenLSMenu(elems, menuName, menuTitle, parent)
             local wheelMenuKey, wheelMenu = D.FindWheelMenu(data.current)
 
             if not wheelMenu then
-                ESX.ShowNotification(TranslateCap('wheel_unavailable'))
+                ESX.ShowNotification(TranslateCap('wheel_unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
                 return
             end
 
             if D.IsDefaultOrInstalled(data.current.label) then
-                ESX.ShowNotification(TranslateCap('already_own', data.current.label))
+                ESX.ShowNotification(TranslateCap('already_own', data.current.label), 'error', nil, TranslateCap('notification_title'), nil)
             else
                 local price = D.CalculateMenuPrice(wheelMenuKey, wheelMenu, data.current, D.GetVehiclePrice(vehicle))
 
@@ -48,7 +48,7 @@ function OpenLSMenu(elems, menuName, menuTitle, parent)
                     price = price,
                 })
                 D.SetCartPreviewProps(xLib.game.getVehicleProperties(vehicle))
-                ESX.ShowNotification(TranslateCap('added_to_cart', D.FormatMoney(price), D.FormatMoney(D.GetCartTotal())))
+                ESX.ShowNotification(TranslateCap('added_to_cart', D.FormatMoney(price), D.FormatMoney(D.GetCartTotal())), 'success', nil, TranslateCap('notification_title'), nil)
             end
 
             menu.close()
@@ -59,7 +59,7 @@ function OpenLSMenu(elems, menuName, menuTitle, parent)
         for k, v in pairs(Config.Menus) do
             if k == data.current.modType then
                 if D.IsDefaultOrInstalled(data.current.label) then
-                    ESX.ShowNotification(TranslateCap('already_own', data.current.label))
+                    ESX.ShowNotification(TranslateCap('already_own', data.current.label), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     local price = D.CalculateMenuPrice(k, v, data.current, D.GetVehiclePrice(vehicle))
 
@@ -72,7 +72,7 @@ function OpenLSMenu(elems, menuName, menuTitle, parent)
                         price = price,
                     })
                     D.SetCartPreviewProps(xLib.game.getVehicleProperties(vehicle))
-                    ESX.ShowNotification(TranslateCap('added_to_cart', D.FormatMoney(price), D.FormatMoney(D.GetCartTotal())))
+                    ESX.ShowNotification(TranslateCap('added_to_cart', D.FormatMoney(price), D.FormatMoney(D.GetCartTotal())), 'success', nil, TranslateCap('notification_title'), nil)
                 end
 
                 menu.close()

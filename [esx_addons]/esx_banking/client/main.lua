@@ -187,7 +187,7 @@ function BANK:HandleUi(state, atm, atmData)
 
         if not data or data.success ~= true then
             inMenu = false
-            ESX.ShowNotification(TranslateCap('cant_do_it'), 'error')
+            ESX.ShowNotification(TranslateCap('cant_do_it'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -328,10 +328,10 @@ xLib.nui.register('checkPincode', function(data, reply)
     xLib.callback('esx_banking:checkPincode', false, function(pincode)
         if pincode then
             reply({ success = true })
-            ESX.ShowNotification(TranslateCap('pincode_found'), 'success')
+            ESX.ShowNotification(TranslateCap('pincode_found'), 'success', nil, TranslateCap('notification_title'), nil)
         else
             reply({ error = true })
-            ESX.ShowNotification(TranslateCap('pincode_not_found'), 'error')
+            ESX.ShowNotification(TranslateCap('pincode_not_found'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end, data)
 

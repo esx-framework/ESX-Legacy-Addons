@@ -245,7 +245,7 @@ local function sell(payment, method)
             xLib.nui.close({ action = 'close' })
         end
 
-        ESX.ShowNotification(TranslateCap('payment_unconfirmed'), 'error')
+        ESX.ShowNotification(TranslateCap('payment_unconfirmed'), 'error', nil, TranslateCap('notification_title'), nil)
         return finish(payment, nil, 'unconfirmed')
     end
 

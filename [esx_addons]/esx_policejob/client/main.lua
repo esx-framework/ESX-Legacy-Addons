@@ -65,7 +65,7 @@ function setUniform(uniform, playerPed)
                 SetPedArmour(playerPed, 100)
             end
         else
-            ESX.ShowNotification(TranslateCap('no_outfit'))
+            ESX.ShowNotification(TranslateCap('no_outfit'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end
@@ -128,7 +128,7 @@ function OpenCloakroomMenu()
 
                         xLib.callback('esx_service:disableService', false, function(disabled)
                             if disabled then
-                                ESX.ShowNotification(TranslateCap('service_out'))
+                                ESX.ShowNotification(TranslateCap('service_out'), 'error', nil, TranslateCap('notification_title'), nil)
                             end
                         end, 'police')
                     end
@@ -144,11 +144,11 @@ function OpenCloakroomMenu()
                     xLib.callback('esx_service:enableService', false, function(canTakeService, maxInService, inServiceCount)
                         if not canTakeService then
                             awaitService = false
-                            ESX.ShowNotification(TranslateCap('service_max', inServiceCount, maxInService))
+                            ESX.ShowNotification(TranslateCap('service_max', inServiceCount, maxInService), 'error', nil, TranslateCap('notification_title'), nil)
                         else
                             awaitService = true
                             playerInService = true
-                            ESX.ShowNotification(TranslateCap('service_in'))
+                            ESX.ShowNotification(TranslateCap('service_in'), 'error', nil, TranslateCap('notification_title'), nil)
                         end
                     end, 'police')
                 else
@@ -300,7 +300,7 @@ function OpenPoliceActionsMenu()
                         OpenUnpaidBillsMenu(closestPlayer)
                     end
                 else
-                    ESX.ShowNotification(TranslateCap('no_players_nearby'), 'info')
+                    ESX.ShowNotification(TranslateCap('no_players_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
                 end
             end, function(data2, menu2)
                 menu2.close()
@@ -343,7 +343,7 @@ function OpenPoliceActionsMenu()
 
                             SetVehicleDoorsLocked(vehicle, 1)
                             SetVehicleDoorsLockedForAllPlayers(vehicle, false)
-                            ESX.ShowNotification(TranslateCap('vehicle_unlocked'))
+                            ESX.ShowNotification(TranslateCap('vehicle_unlocked'), 'error', nil, TranslateCap('notification_title'), nil)
                         end
                     elseif action == 'impound' then
                         if currentTask.busy then
@@ -367,7 +367,7 @@ function OpenPoliceActionsMenu()
                                 vehicle = GetClosestVehicle(coords.x, coords.y, coords.z, Config.ActionVehicleDistance or 5.0, 0, 71)
 
                                 if not DoesEntityExist(vehicle) and currentTask.busy then
-                                    ESX.ShowNotification(TranslateCap('impound_canceled_moved'))
+                                    ESX.ShowNotification(TranslateCap('impound_canceled_moved'), 'error', nil, TranslateCap('notification_title'), nil)
                                     xLib.timeout.clearTimeout(currentTask.task)
                                     ClearPedTasks(playerPed)
                                     currentTask.busy = false
@@ -377,7 +377,7 @@ function OpenPoliceActionsMenu()
                         end)
                     end
                 else
-                    ESX.ShowNotification(TranslateCap('no_vehicles_nearby'))
+                    ESX.ShowNotification(TranslateCap('no_vehicles_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
                 end
             end, function(data2, menu2)
                 menu2.close()
@@ -573,7 +573,7 @@ function OpenFineTextInput(player)
             amount = tonumber(GetOnscreenKeyboardResult())
 
             if amount == nil or amount <= 0 then
-                ESX.ShowNotification(TranslateCap('invalid_amount'))
+                ESX.ShowNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
                 return
             end
         end
@@ -601,7 +601,7 @@ function LookupVehicle()
         local length = string.len(data.value or '')
 
         if not data.value or length < 2 or length > 8 then
-            ESX.ShowNotification(TranslateCap('search_database_error_invalid'))
+            ESX.ShowNotification(TranslateCap('search_database_error_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         else
             menu.close()
             xLib.callback('esx_policejob:getVehicleInfos', false, function(retrivedInfo)
@@ -641,7 +641,7 @@ function ShowPlayerLicense(player)
         end
 
         OpenPoliceMenu('default', 'manage_license', TranslateCap('license_revoke'), elements, function(data, menu)
-            ESX.ShowNotification(TranslateCap('licence_you_revoked', data.current.label, playerData.name))
+            ESX.ShowNotification(TranslateCap('licence_you_revoked', data.current.label, playerData.name), 'error', nil, TranslateCap('notification_title'), nil)
             TriggerServerEvent('esx_policejob:message', GetPlayerServerId(player), TranslateCap('license_revoked', data.current.label))
 
             TriggerServerEvent('esx_license:removeLicense', GetPlayerServerId(player), data.current.type)
@@ -815,7 +815,7 @@ function OpenBuyWeaponsMenu()
                 function(bought, paymentFailure)
                     if bought then
                         if data.current.price > 0 then
-                            ESX.ShowNotification(TranslateCap('armory_bought', data.current.weaponLabel, ESX.Math.GroupDigits(data.current.price)))
+                            ESX.ShowNotification(TranslateCap('armory_bought', data.current.weaponLabel, ESX.Math.GroupDigits(data.current.price)), 'error', nil, TranslateCap('notification_title'), nil)
                         end
 
                         menu.close()
@@ -837,7 +837,7 @@ end
 function OpenWeaponComponentShop(components, weaponName, parentShop)
     OpenPoliceMenu('default', 'armory_buy_weapons_components', TranslateCap('armory_componenttitle'), components, function(data, menu)
         if data.current.hasComponent then
-            ESX.ShowNotification(TranslateCap('armory_hascomponent'))
+            ESX.ShowNotification(TranslateCap('armory_hascomponent'), 'error', nil, TranslateCap('notification_title'), nil)
         else
             PaymentGateway.Pay(
                 {
@@ -848,7 +848,7 @@ function OpenWeaponComponentShop(components, weaponName, parentShop)
                 function(bought, paymentFailure)
                     if bought then
                         if data.current.price > 0 then
-                            ESX.ShowNotification(TranslateCap('armory_bought', data.current.componentLabel, ESX.Math.GroupDigits(data.current.price)))
+                            ESX.ShowNotification(TranslateCap('armory_bought', data.current.componentLabel, ESX.Math.GroupDigits(data.current.price)), 'error', nil, TranslateCap('notification_title'), nil)
                         end
 
                         menu.close()
@@ -886,7 +886,7 @@ function OpenGetStocksMenu()
                 local count = tonumber(data2.value)
 
                 if not count then
-                    ESX.ShowNotification(TranslateCap('quantity_invalid'))
+                    ESX.ShowNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     menu2.close()
                     menu.close()
@@ -927,7 +927,7 @@ function OpenPutStocksMenu()
                 local count = tonumber(data2.value)
 
                 if not count then
-                    ESX.ShowNotification(TranslateCap('quantity_invalid'))
+                    ESX.ShowNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     menu2.close()
                     menu.close()
@@ -1490,33 +1490,33 @@ xLib.addKeybind({
             OpenCloakroomMenu()
         elseif CurrentAction == 'menu_armory' then
             if isOffDuty() then
-                ESX.ShowNotification(TranslateCap('off_duty'))
+                ESX.ShowNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
             elseif not Config.EnableESXService then
                 OpenArmoryMenu(CurrentActionData.station)
             elseif playerInService then
                 OpenArmoryMenu(CurrentActionData.station)
             else
-                ESX.ShowNotification(TranslateCap('service_not'))
+                ESX.ShowNotification(TranslateCap('service_not'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         elseif CurrentAction == 'menu_vehicle_spawner' then
             if isOffDuty() then
-                ESX.ShowNotification(TranslateCap('off_duty'))
+                ESX.ShowNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
             elseif not Config.EnableESXService then
                 OpenVehicleShopMenu('car', CurrentActionData.station, CurrentActionData.part, CurrentActionData.partNum)
             elseif playerInService then
                 OpenVehicleShopMenu('car', CurrentActionData.station, CurrentActionData.part, CurrentActionData.partNum)
             else
-                ESX.ShowNotification(TranslateCap('service_not'))
+                ESX.ShowNotification(TranslateCap('service_not'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         elseif CurrentAction == 'Helicopters' then
             if isOffDuty() then
-                ESX.ShowNotification(TranslateCap('off_duty'))
+                ESX.ShowNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
             elseif not Config.EnableESXService then
                 OpenVehicleShopMenu('helicopter', CurrentActionData.station, CurrentActionData.part, CurrentActionData.partNum)
             elseif playerInService then
                 OpenVehicleShopMenu('helicopter', CurrentActionData.station, CurrentActionData.part, CurrentActionData.partNum)
             else
-                ESX.ShowNotification(TranslateCap('service_not'))
+                ESX.ShowNotification(TranslateCap('service_not'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         elseif CurrentAction == 'delete_vehicle' then
             xLib.game.deleteVehicle(CurrentActionData.vehicle)
@@ -1548,13 +1548,13 @@ xLib.addKeybind({
         end
 
         if isOffDuty() then
-            ESX.ShowNotification(TranslateCap('off_duty'))
+            ESX.ShowNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
         elseif not Config.EnableESXService then
             OpenPoliceActionsMenu()
         elseif playerInService then
             OpenPoliceActionsMenu()
         else
-            ESX.ShowNotification(TranslateCap('service_not'))
+            ESX.ShowNotification(TranslateCap('service_not'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end,
 })
@@ -1643,7 +1643,7 @@ function StartHandcuffTimer()
     handcuffTimer.active = true
 
     handcuffTimer.task = xLib.timeout.setTimeout(Config.HandcuffTimer, function()
-        ESX.ShowNotification(TranslateCap('unrestrained_timer'))
+        ESX.ShowNotification(TranslateCap('unrestrained_timer'), 'error', nil, TranslateCap('notification_title'), nil)
         TriggerEvent('esx_policejob:unrestrain')
         handcuffTimer.active = false
     end)
@@ -1656,6 +1656,6 @@ function ImpoundVehicle(vehicle)
     --local vehicleName = GetLabelText(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
     markVehicleImpounded(vehicle)
     xLib.game.deleteVehicle(vehicle)
-    ESX.ShowNotification(TranslateCap('impound_successful'))
+    ESX.ShowNotification(TranslateCap('impound_successful'), 'success', nil, TranslateCap('notification_title'), nil)
     currentTask.busy = false
 end

@@ -417,7 +417,7 @@ local function ProcessAmmoPurchase(source, xPlayer, weaponName, isBlackMarket, d
         end
 
         if not HasPlayerWeapon(source, xPlayer, weaponName) then
-            xPlayer.showNotification(TranslateCap('requires_weapon'))
+            xPlayer.showNotification(TranslateCap('requires_weapon'), 'error', nil, TranslateCap('notification_title'), nil)
             cb(false)
             return
         end
@@ -465,7 +465,7 @@ local function ProcessComponentPurchase(source, xPlayer, weaponName, isBlackMark
     end
 
     if HasWeaponComponent(source, xPlayer, weaponName, component.name) then
-        xPlayer.showNotification(TranslateCap('already_owned'))
+        xPlayer.showNotification(TranslateCap('already_owned'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -511,7 +511,7 @@ local function ProcessTintPurchase(source, xPlayer, weaponName, isBlackMarket, d
     end
 
     if GetWeaponTint(source, xPlayer, weaponName) == tint.index then
-        xPlayer.showNotification(TranslateCap('equipped'))
+        xPlayer.showNotification(TranslateCap('equipped'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -582,7 +582,7 @@ function ProcessWeaponUpgradePurchase(source, data, zone, cb, account)
     end
 
     if not AreWeaponShopUpgradesSupported() then
-        xPlayer.showNotification(TranslateCap('unavailable'))
+        xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
         finish(false)
         return
     end
@@ -630,7 +630,7 @@ function ProcessWeaponUpgradePurchase(source, data, zone, cb, account)
         end
 
         if not HasPlayerWeapon(source, xPlayer, weaponName) then
-            xPlayer.showNotification(TranslateCap('requires_weapon'))
+            xPlayer.showNotification(TranslateCap('requires_weapon'), 'error', nil, TranslateCap('notification_title'), nil)
             finish(false)
             return
         end

@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Clothing Shop',
     ['save_failed'] = 'Your clothes could not be saved. The purchase was cancelled. Please try again.',
     ['yes'] = 'yes',
     ['no'] = 'no',

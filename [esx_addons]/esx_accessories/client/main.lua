@@ -53,7 +53,7 @@ function SetUnsetAccessory(accessory)
                 TriggerEvent('skinchanger:loadClothes', skin, newAccessorySkin)
             end)
         else
-            ESX.ShowNotification(TranslateCap('no_' .. _accessory))
+            ESX.ShowNotification(TranslateCap('no_' .. _accessory), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end, accessory)
 end

@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Fuel Station',
     ['blip_name'] = 'Gas station',
     ['text_take'] = '[E] Take the nozzle',
     ['text_return'] = '[E] Put the nozzle back',

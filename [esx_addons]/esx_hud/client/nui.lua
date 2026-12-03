@@ -27,11 +27,11 @@ xLib.nui.register('notify', function(data)
     local state = data.state
 
     if state == 'reset' or (type(state) == 'table' and state.reset) then
-        ESX.ShowNotification(Translate('settingsResetSuccess'), 'info', 5000)
+        ESX.ShowNotification(Translate('settingsResetSuccess'), 'info', 5000, TranslateCap('notification_title'), nil)
         return 'ok'
     end
 
-    ESX.ShowNotification(Translate('settingsSaveSuccess'), 'info', 5000)
+    ESX.ShowNotification(Translate('settingsSaveSuccess'), 'info', 5000, TranslateCap('notification_title'), nil)
     return 'ok'
 end)
 

@@ -63,7 +63,7 @@ end)
 
 function ProcessWeed(xCannabis)
     isProcessing = true
-    ESX.ShowNotification(TranslateCap('weed_processingstarted'))
+    ESX.ShowNotification(TranslateCap('weed_processingstarted'), 'success', nil, TranslateCap('notification_title'), nil)
     TriggerServerEvent('esx_drugs:processCannabis')
 
     if xCannabis <= 3 then
@@ -78,7 +78,7 @@ function ProcessWeed(xCannabis)
         timeLeft = timeLeft - 1
 
         if #(GetEntityCoords(playerPed) - Config.CircleZones.WeedProcessing.coords) > 4 then
-            ESX.ShowNotification(TranslateCap('weed_processingtoofar'))
+            ESX.ShowNotification(TranslateCap('weed_processingtoofar'), 'error', nil, TranslateCap('notification_title'), nil)
             TriggerServerEvent('esx_drugs:cancelProcessing')
             TriggerServerEvent('esx_drugs:outofbound')
             break
@@ -134,7 +134,7 @@ CreateThread(function()
 
                         TriggerServerEvent('esx_drugs:pickedUpCannabis', plantCoords)
                     else
-                        ESX.ShowNotification(TranslateCap('weed_inventoryfull'))
+                        ESX.ShowNotification(TranslateCap('weed_inventoryfull'), 'error', nil, TranslateCap('notification_title'), nil)
                     end
 
                     isPickingUp = false

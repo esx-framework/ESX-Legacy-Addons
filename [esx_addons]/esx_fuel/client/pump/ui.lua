@@ -111,11 +111,11 @@ local function buyCan(fuel, account)
     local called, ok, result, granted = pcall(xLib.callback.await, 'esx_fuel:buyCan', false, fuel.name, account)
 
     if not called or not ok then
-        return ESX.ShowNotification(_U(('error_%s'):format(called and result or 'invalid')))
+        return ESX.ShowNotification(_U(('error_%s'):format(called and result or 'invalid')), 'error', nil, _U('notification_title'), nil)
     end
 
     SetPedAmmo(PlayerPedId(), PETROLCAN, CAN_MAX_AMMO)
-    ESX.ShowNotification(_U('can_filled', math.floor(granted + 0.5), result))
+    ESX.ShowNotification(_U('can_filled', math.floor(granted + 0.5), result), 'success', nil, _U('notification_title'), nil)
 end
 
 ---@param target FuelPumpTarget
@@ -134,7 +134,7 @@ local function buyRefuel(target, fuel, liters, account)
     local called, ok, result = pcall(xLib.callback.await, 'esx_fuel:startRefuel', false, NetworkGetNetworkIdFromEntity(vehicle), fuel.name, liters, account)
 
     if not called or not ok then
-        return ESX.ShowNotification(_U(('error_%s'):format(called and result or 'invalid')))
+        return ESX.ShowNotification(_U(('error_%s'):format(called and result or 'invalid')), 'error', nil, _U('notification_title'), nil)
     end
 
     Pump.fillVehicle(vehicle, fuel, liters, result)

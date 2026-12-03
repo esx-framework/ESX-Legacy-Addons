@@ -39,7 +39,7 @@ local function handleItemUsage(itemName, itemConfig, source)
 
     TriggerEvent('esx_status:add', source, statusType, itemConfig.status)
     TriggerClientEvent('esx_basicneeds:onUse', source, animationType, itemConfig.prop, itemConfig.anim, itemConfig.pos, itemConfig.rot)
-    xPlayer.showNotification(notificationMessage)
+    xPlayer.showNotification(notificationMessage, 'success', nil, TranslateCap('notification_title'), nil)
 end
 
 CreateThread(function()
@@ -61,7 +61,7 @@ ESX.RegisterCommand(
         TriggerEvent('esx_status:set', args.playerId.source, 'hunger', 1000000)
         TriggerEvent('esx_status:set', args.playerId.source, 'thirst', 1000000)
         args.playerId.triggerEvent('esx_basicneeds:healPlayer')
-        args.playerId.showNotification(TranslateCap('got_healed'))
+        args.playerId.showNotification(TranslateCap('got_healed'), 'success', nil, TranslateCap('notification_title'), nil)
     end,
     true,
     {
