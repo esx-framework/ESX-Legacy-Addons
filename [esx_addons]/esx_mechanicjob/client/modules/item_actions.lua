@@ -27,14 +27,14 @@ local function runItemVehicleAction(scenario, duration, successKey, action, befo
     local coords = GetEntityCoords(playerPed)
 
     if not IsAnyVehicleNearPoint(coords.x, coords.y, coords.z, 5.0) then
-        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
     local vehicle = getNearbyVehicle(playerPed, coords)
 
     if not vehicle then
-        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -51,9 +51,9 @@ local function runItemVehicleAction(scenario, duration, successKey, action, befo
 
         if Mechanic.vehicleExists(vehicle) and Mechanic.requestEntityControl(vehicle, 1000) then
             action(vehicle)
-            ESX.ShowNotification(TranslateCap(successKey))
+            ESX.ShowNotification(TranslateCap(successKey), 'success', nil, TranslateCap('notification_title'), nil)
         else
-            ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+            ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         ClearPedTasksImmediately(playerPed)

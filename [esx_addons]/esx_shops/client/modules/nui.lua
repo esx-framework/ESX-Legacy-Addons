@@ -22,7 +22,7 @@ function OpenShop(zone)
 
     if not nuiReady then
         DebugPrint('[esx_shops] NUI not ready yet')
-        ESX.ShowNotification(_U('nui_not_ready'))
+        ESX.ShowNotification(_U('nui_not_ready'), 'info', nil, _U('notification_title'), nil)
         return
     end
 

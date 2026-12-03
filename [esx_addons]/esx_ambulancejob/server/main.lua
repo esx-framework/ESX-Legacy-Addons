@@ -93,7 +93,7 @@ end
 
 local function consumeItem(xPlayer, itemName)
     xPlayer.removeInventoryItem(itemName, 1)
-    xPlayer.showNotification(TranslateCap(itemName == 'bandage' and 'used_bandage' or 'used_medikit'))
+    xPlayer.showNotification(TranslateCap(itemName == 'bandage' and 'used_bandage' or 'used_medikit'), 'success', nil, TranslateCap('notification_title'), nil)
 end
 
 -- EMS permissions and rewards stay here; the lifecycle belongs to esx_death.
@@ -138,7 +138,7 @@ RegisterNetEvent('esx_ambulancejob:revive', function(playerId)
     end
 
     if not hasItem(xPlayer, 'medikit') then
-        xPlayer.showNotification(TranslateCap('not_enough_medikit'))
+        xPlayer.showNotification(TranslateCap('not_enough_medikit'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -151,9 +151,9 @@ RegisterNetEvent('esx_ambulancejob:revive', function(playerId)
 
         if Config.ReviveReward > 0 then
             xPlayer.addMoney(Config.ReviveReward, 'Revive Reward')
-            xPlayer.showNotification(TranslateCap('revive_complete_award', xTarget.name, Config.ReviveReward))
+            xPlayer.showNotification(TranslateCap('revive_complete_award', xTarget.name, Config.ReviveReward), 'success', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('revive_complete', xTarget.name))
+            xPlayer.showNotification(TranslateCap('revive_complete', xTarget.name), 'success', nil, TranslateCap('notification_title'), nil)
         end
     end
 end)
@@ -210,7 +210,7 @@ AddEventHandler('esx_ambulancejob:heal', function(target, type)
     local itemName = type == 'small' and 'bandage' or 'medikit'
 
     if not hasItem(xPlayer, itemName) then
-        xPlayer.showNotification(TranslateCap(itemName == 'bandage' and 'not_enough_bandage' or 'not_enough_medikit'))
+        xPlayer.showNotification(TranslateCap(itemName == 'bandage' and 'not_enough_bandage' or 'not_enough_medikit'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -279,7 +279,7 @@ AddEventHandler('esx_ambulancejob:giveItem', function(itemName, amount)
     if xPlayer.canCarryItem(itemName, amount) then
         xPlayer.addInventoryItem(itemName, amount)
     else
-        xPlayer.showNotification(TranslateCap('max_item'))
+        xPlayer.showNotification(TranslateCap('max_item'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 

@@ -177,7 +177,7 @@ xLib.callback.registerCompat('esx_clotheshop:buyClothes', function(source, cb, n
                 skin = newSkin,
                 expires = GetGameTimer() + (Config.PurchaseSessionDuration or 60000),
             }
-            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', purchaseCost))
+            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', purchaseCost), 'success', nil, TranslateCap('notification_title'), nil)
         end
 
         xPlayer.endAccountOperation()

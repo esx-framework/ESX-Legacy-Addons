@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    notification_title = 'Rockstar Editor',
     keybind_menu = 'Open Rockstar Editor recording menu',
     access_denied = 'You do not have permission to use this menu.',
     request_failed = 'Could not contact the server. Please try again.',

@@ -45,7 +45,7 @@ end
 ---@param key string
 local function notify(key)
     if Config.Notify then
-        ESX.ShowNotification(_U(key))
+        ESX.ShowNotification(_U(key), 'info', nil, TranslateCap('notification_title'), nil)
     end
 end
 

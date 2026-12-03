@@ -31,7 +31,7 @@ local function pour(vehicle)
     if not Fuel.requestControl(vehicle) then
         pouring = false
         Fuel.setBusy('can', false)
-        return ESX.ShowNotification(_U('error_vehicle'))
+        return ESX.ShowNotification(_U('error_vehicle'), 'error', nil, _U('notification_title'), nil)
     end
 
     Fuel.loadLevel(vehicle)
@@ -83,7 +83,7 @@ local function pour(vehicle)
     TriggerServerEvent('esx_fuel:syncCan', GetAmmoInPedWeapon(ped, PETROLCAN))
     pouring = false
     Fuel.setBusy('can', false)
-    ESX.ShowNotification(_U('can_poured', math.floor(poured + 0.5)))
+    ESX.ShowNotification(_U('can_poured', math.floor(poured + 0.5)), 'success', nil, _U('notification_title'), nil)
 end
 
 CreateThread(function()

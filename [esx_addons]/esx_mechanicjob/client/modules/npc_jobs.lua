@@ -32,12 +32,12 @@ function Mechanic.stopNPCJob(cancel)
 
     if cancel then
         TriggerServerEvent('esx_mechanicjob:stopNPCJob')
-        ESX.ShowNotification(TranslateCap('mission_canceled'), 'error')
+        ESX.ShowNotification(TranslateCap('mission_canceled'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 
 function Mechanic.activateNPCDeliveryRoute()
-    ESX.ShowNotification(TranslateCap('please_drop_off'))
+    ESX.ShowNotification(TranslateCap('please_drop_off'), 'info', nil, TranslateCap('notification_title'), nil)
     Config.Zones.VehicleDelivery.Type = 1
 
     removeBlip('NPCTargetTowableZone')
@@ -64,7 +64,7 @@ AddEventHandler('esx_mechanicjob:npcJobStarted', function(targetZone)
         route = true,
     })
 
-    ESX.ShowNotification(TranslateCap('drive_to_indicated'))
+    ESX.ShowNotification(TranslateCap('drive_to_indicated'), 'info', nil, TranslateCap('notification_title'), nil)
 end)
 
 RegisterNetEvent('esx_mechanicjob:npcJobCompleted')
@@ -85,7 +85,7 @@ AddEventHandler('esx_mechanicjob:npcJobCompletionFailed', function(message)
     State.npcJobCompletionPending = false
 
     if message then
-        ESX.ShowNotification(message, 'error')
+        ESX.ShowNotification(message, 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 
@@ -128,7 +128,7 @@ CreateThread(function()
 
                 if State.npcTargetTowableNetId then
                     sleep = 0
-                    ESX.ShowNotification(TranslateCap('please_tow'))
+                    ESX.ShowNotification(TranslateCap('please_tow'), 'info', nil, TranslateCap('notification_title'), nil)
                     TriggerServerEvent('esx_mechanicjob:npcJobTargetReached', State.npcTargetTowableNetId)
                     State.npcHasBeenNextToTowable = true
                 end

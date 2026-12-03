@@ -54,10 +54,10 @@ function StopTheoryTest(success)
     xLib.nui.focus(false)
 
     if success then
-        ESX.ShowNotification(TranslateCap('passed_test'))
+        ESX.ShowNotification(TranslateCap('passed_test'), 'success', nil, TranslateCap('notification_title'), nil)
     else
         TriggerServerEvent('esx_dmvschool:cancelTest')
-        ESX.ShowNotification(TranslateCap('failed_test'))
+        ESX.ShowNotification(TranslateCap('failed_test'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 
@@ -93,11 +93,11 @@ function StopDriveTest(success)
     end
 
     if success then
-        ESX.ShowNotification(TranslateCap('passed_test'))
-        ESX.ShowNotification(TranslateCap('driving_test_complete'))
+        ESX.ShowNotification(TranslateCap('passed_test'), 'success', nil, TranslateCap('notification_title'), nil)
+        ESX.ShowNotification(TranslateCap('driving_test_complete'), 'success', nil, TranslateCap('notification_title'), nil)
     else
         TriggerServerEvent('esx_dmvschool:cancelTest')
-        ESX.ShowNotification(TranslateCap('failed_test'))
+        ESX.ShowNotification(TranslateCap('failed_test'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 
@@ -409,8 +409,8 @@ CreateThread(function()
                         DriveErrors += 1
 
                         if DriveErrors <= Config.MaxErrors then
-                            ESX.ShowNotification(TranslateCap('driving_too_fast', v))
-                            ESX.ShowNotification(TranslateCap('errors', DriveErrors, Config.MaxErrors))
+                            ESX.ShowNotification(TranslateCap('driving_too_fast', v), 'error', nil, TranslateCap('notification_title'), nil)
+                            ESX.ShowNotification(TranslateCap('errors', DriveErrors, Config.MaxErrors), 'error', nil, TranslateCap('notification_title'), nil)
                         end
 
                         sleep = (Config.SpeedingErrorDelay < 5000) and 5000 or Config.SpeedingErrorDelay
@@ -422,8 +422,8 @@ CreateThread(function()
                     DriveErrors += 1
 
                     if DriveErrors <= Config.MaxErrors then
-                        ESX.ShowNotification(TranslateCap('you_damaged_veh'))
-                        ESX.ShowNotification(TranslateCap('errors', DriveErrors, Config.MaxErrors))
+                        ESX.ShowNotification(TranslateCap('you_damaged_veh'), 'error', nil, TranslateCap('notification_title'), nil)
+                        ESX.ShowNotification(TranslateCap('errors', DriveErrors, Config.MaxErrors), 'error', nil, TranslateCap('notification_title'), nil)
                     end
 
                     LastVehicleHealth = health
@@ -431,7 +431,7 @@ CreateThread(function()
                 end
 
                 if DriveErrors > Config.MaxErrors then
-                    ESX.ShowNotification(TranslateCap('test_failed_go_to_start_point'))
+                    ESX.ShowNotification(TranslateCap('test_failed_go_to_start_point'), 'error', nil, TranslateCap('notification_title'), nil)
 
                     if not failedTest then
                         TestFailedGoToLastCheckPoint()

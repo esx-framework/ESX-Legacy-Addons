@@ -173,7 +173,7 @@ xLib.callback.registerCompat('esx_dmvschool:canYouPay', function(source, cb, tes
                 questions = order,
             }
 
-            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', Config.Prices[testType]))
+            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', Config.Prices[testType]), 'success', nil, TranslateCap('notification_title'), nil)
             finish(true, nil, { questions = order, required = 5 })
         end)
     end

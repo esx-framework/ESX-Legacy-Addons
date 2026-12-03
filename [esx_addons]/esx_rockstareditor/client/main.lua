@@ -115,7 +115,7 @@ local function openMenu()
     authorize('open', function(result)
         if not result.ok then
             if result.message ~= Translate('cancelled') then
-                ESX.ShowNotification(result.message, 'error')
+                ESX.ShowNotification(result.message, 'error', nil, TranslateCap('notification_title'), nil)
             end
 
             return
@@ -203,7 +203,7 @@ RegisterNUICallback('action', function(data, cb)
 
                 if Recorder.IsRecording() then
                     launching = false
-                    ESX.ShowNotification(Translate('finish_recording'), 'error')
+                    ESX.ShowNotification(Translate('finish_recording'), 'error', nil, TranslateCap('notification_title'), nil)
                     return
                 end
 
@@ -216,7 +216,7 @@ RegisterNUICallback('action', function(data, cb)
                 launching = false
 
                 if not ok then
-                    ESX.ShowNotification(Translate('editor_failed'), 'error')
+                    ESX.ShowNotification(Translate('editor_failed'), 'error', nil, TranslateCap('notification_title'), nil)
                 end
             end)
             return
@@ -235,7 +235,7 @@ RegisterNUICallback('action', function(data, cb)
 
         if ok and action == 'start' and Config.CloseOnRecord and result.requestId == requestId and menuOpen then
             closeMenu()
-            ESX.ShowNotification(Translate(reason), 'success')
+            ESX.ShowNotification(Translate(reason), 'success', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -249,12 +249,12 @@ RegisterCommand(Config.Command .. 'status', function()
 
     authorize('status', function(result)
         if not result.ok then
-            ESX.ShowNotification(result.message, 'error')
+            ESX.ShowNotification(result.message, 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
         Recorder.Diagnostics(result.replaysDisabled)
-        ESX.ShowNotification(Translate('diagnostics_printed'), 'info')
+        ESX.ShowNotification(Translate('diagnostics_printed'), 'info', nil, TranslateCap('notification_title'), nil)
     end)
 end, false)
 

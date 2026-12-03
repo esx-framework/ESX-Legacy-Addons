@@ -210,17 +210,17 @@ function OpenMobileTaxiActionsMenu()
                 local amount = tonumber(data2.value)
 
                 if amount == nil or amount <= 0 then
-                    ESX.ShowNotification(TranslateCap('amount_invalid'))
+                    ESX.ShowNotification(TranslateCap('amount_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     menu2.close()
 
                     local closestPlayer, closestDistance = xLib.game.getClosestPlayer()
 
                     if closestPlayer == -1 or closestDistance > 3.0 then
-                        ESX.ShowNotification(TranslateCap('no_players_near'))
+                        ESX.ShowNotification(TranslateCap('no_players_near'), 'error', nil, TranslateCap('notification_title'), nil)
                     else
                         TriggerServerEvent('esx_billing:sendBill', GetPlayerServerId(closestPlayer), 'society_taxi', 'Taxi', amount)
-                        ESX.ShowNotification(TranslateCap('billing_sent'))
+                        ESX.ShowNotification(TranslateCap('billing_sent'), 'info', nil, TranslateCap('notification_title'), nil)
                     end
                 end
             end, function(data2, menu2)
@@ -244,14 +244,14 @@ function OpenMobileTaxiActionsMenu()
                                 menu.close()
                                 StartTaxiJob()
                             else
-                                ESX.ShowNotification(TranslateCap('must_in_taxi'))
+                                ESX.ShowNotification(TranslateCap('must_in_taxi'), 'error', nil, TranslateCap('notification_title'), nil)
                             end
                         end
                     else
                         if tonumber(ESX.PlayerData.job.grade) >= 3 then
-                            ESX.ShowNotification(TranslateCap('must_in_vehicle'))
+                            ESX.ShowNotification(TranslateCap('must_in_vehicle'), 'error', nil, TranslateCap('notification_title'), nil)
                         else
-                            ESX.ShowNotification(TranslateCap('must_in_taxi'))
+                            ESX.ShowNotification(TranslateCap('must_in_taxi'), 'error', nil, TranslateCap('notification_title'), nil)
                         end
                     end
                 end
@@ -293,7 +293,7 @@ function OpenGetStocksMenu()
                 local count = tonumber(data2.value)
 
                 if count == nil then
-                    ESX.ShowNotification(TranslateCap('quantity_invalid'))
+                    ESX.ShowNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     menu2.close()
                     menu.close()
@@ -338,7 +338,7 @@ function OpenPutStocksMenu()
                 local count = tonumber(data2.value)
 
                 if count == nil then
-                    ESX.ShowNotification(TranslateCap('quantity_invalid'))
+                    ESX.ShowNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     menu2.close()
                     menu.close()
@@ -506,12 +506,12 @@ CreateThread(function()
 
                         TaskStandStill(CurrentCustomer, standTime)
 
-                        ESX.ShowNotification(TranslateCap('customer_found'))
+                        ESX.ShowNotification(TranslateCap('customer_found'), 'info', nil, TranslateCap('notification_title'), nil)
                     end
                 end
             else
                 if IsPedFatallyInjured(CurrentCustomer) then
-                    ESX.ShowNotification(TranslateCap('client_unconcious'))
+                    ESX.ShowNotification(TranslateCap('client_unconcious'), 'error', nil, TranslateCap('notification_title'), nil)
 
                     if DoesBlipExist(CurrentCustomerBlip) then
                         RemoveBlip(CurrentCustomerBlip)
@@ -539,7 +539,7 @@ CreateThread(function()
                             if targetDistance <= 10.0 then
                                 TaskLeaveVehicle(CurrentCustomer, vehicle, 0)
 
-                                ESX.ShowNotification(TranslateCap('arrive_dest'))
+                                ESX.ShowNotification(TranslateCap('arrive_dest'), 'info', nil, TranslateCap('notification_title'), nil)
 
                                 TaskGoStraightToCoord(CurrentCustomer, targetCoords.x, targetCoords.y, targetCoords.z, 1.0, -1, 0.0, 0.0)
                                 SetEntityAsMissionEntity(CurrentCustomer, false, true)
@@ -583,7 +583,7 @@ CreateThread(function()
                                 msg = string.format(TranslateCap('take_me_to', GetStreetNameFromHashKey(street[1])))
                             end
 
-                            ESX.ShowNotification(msg)
+                            ESX.ShowNotification(msg, 'info', nil, TranslateCap('notification_title'), nil)
 
                             DestinationBlip = xLib.blips.create({
                                 coords = targetCoords,
@@ -600,7 +600,7 @@ CreateThread(function()
                         if not CustomerEnteredVehicle then
                             if customerDistance <= 40.0 then
                                 if not IsNearCustomer then
-                                    ESX.ShowNotification(TranslateCap('close_to_client'))
+                                    ESX.ShowNotification(TranslateCap('close_to_client'), 'error', nil, TranslateCap('notification_title'), nil)
                                     IsNearCustomer = true
                                 end
                             end
@@ -644,7 +644,7 @@ CreateThread(function()
             if not IsInAuthorizedVehicle() then
                 ClearCurrentMission()
                 OnJob = false
-                ESX.ShowNotification(TranslateCap('not_in_taxi'))
+                ESX.ShowNotification(TranslateCap('not_in_taxi'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         end
     end

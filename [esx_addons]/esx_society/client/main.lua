@@ -128,7 +128,7 @@ function OpenBossMenu(society, close, options)
                     local amount = tonumber(menu.eles[2].inputValue)
 
                     if amount == nil then
-                        ESX.ShowNotification(TranslateCap('invalid_amount'))
+                        ESX.ShowNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
                     else
                         TriggerServerEvent('esx_society:withdrawMoney', society, amount)
                         ESX.CloseContext()
@@ -167,7 +167,7 @@ function OpenBossMenu(society, close, options)
                     local amount = tonumber(menu.eles[2].inputValue)
 
                     if amount == nil then
-                        ESX.ShowNotification(TranslateCap('invalid_amount'))
+                        ESX.ShowNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
                     else
                         TriggerServerEvent('esx_society:depositMoney', society, amount)
                         ESX.CloseContext()
@@ -206,7 +206,7 @@ function OpenBossMenu(society, close, options)
                     local amount = tonumber(menu.eles[2].inputValue)
 
                     if amount == nil then
-                        ESX.ShowNotification(TranslateCap('invalid_amount'))
+                        ESX.ShowNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
                     else
                         TriggerServerEvent('esx_society:washMoney', society, amount)
                         ESX.CloseContext()
@@ -327,7 +327,7 @@ function OpenEmployeeList(society, options, cursor, history)
                         ESX.CloseContext()
                         OpenPromoteMenu(society, employee, options)
                     elseif element2.value == 'fire' then
-                        ESX.ShowNotification(TranslateCap('you_have_fired', employee.name))
+                        ESX.ShowNotification(TranslateCap('you_have_fired', employee.name), 'error', nil, TranslateCap('notification_title'), nil)
 
                         xLib.callback('esx_society:setJob', false, function()
                             OpenEmployeeList(society, options, cursor, history)
@@ -372,7 +372,7 @@ function OpenRecruitMenu(society, options)
                 }
                 ESX.OpenContext('right', elements2, function(menu2, element2)
                     if element2.value == 'yes' then
-                        ESX.ShowNotification(TranslateCap('you_have_hired', element.name))
+                        ESX.ShowNotification(TranslateCap('you_have_hired', element.name), 'info', nil, TranslateCap('notification_title'), nil)
 
                         xLib.callback('esx_society:setJob', false, function()
                             OpenRecruitMenu(society, options)
@@ -415,7 +415,7 @@ function OpenPromoteMenu(society, employee, options)
             if element.value == 'return' then
                 OpenEmployeeList(society, options)
             else
-                ESX.ShowNotification(TranslateCap('you_have_promoted', employee.name, element.title))
+                ESX.ShowNotification(TranslateCap('you_have_promoted', employee.name, element.title), 'info', nil, TranslateCap('notification_title'), nil)
 
                 xLib.callback('esx_society:setJob', false, function()
                     OpenEmployeeList(society, options)
@@ -482,10 +482,10 @@ function OpenManageSalaryMenu(society, options)
                 local amount = tonumber(menu.eles[2].inputValue)
 
                 if amount == nil then
-                    ESX.ShowNotification(TranslateCap('invalid_value_nochanges'))
+                    ESX.ShowNotification(TranslateCap('invalid_value_nochanges'), 'error', nil, TranslateCap('notification_title'), nil)
                     OpenManageSalaryMenu(society, options)
                 elseif amount > Config.MaxSalary then
-                    ESX.ShowNotification(TranslateCap('invalid_amount_max'))
+                    ESX.ShowNotification(TranslateCap('invalid_amount_max'), 'error', nil, TranslateCap('notification_title'), nil)
                     OpenManageSalaryMenu(society, options)
                 else
                     ESX.CloseContext()
@@ -557,7 +557,7 @@ function OpenManageGradesMenu(society, options)
                         OpenManageGradesMenu(society, options)
                     end, society, menu.eles[1].value, label)
                 else
-                    ESX.ShowNotification(TranslateCap('invalid_value_nochanges'))
+                    ESX.ShowNotification(TranslateCap('invalid_value_nochanges'), 'error', nil, TranslateCap('notification_title'), nil)
                     OpenManageGradesMenu(society, options)
                 end
             elseif element.value == 'return' then
@@ -619,7 +619,7 @@ function OpenManageUniformsMenu(society, options)
                     local uniform = getWornUniform(skin)
 
                     if not uniform then
-                        ESX.ShowNotification(TranslateCap('uniform_failed'))
+                        ESX.ShowNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
                         return
                     end
 

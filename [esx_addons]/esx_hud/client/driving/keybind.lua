@@ -63,7 +63,7 @@ if Config.Seatbelt.Enable then
                 return
             end
 
-            ESX.ShowNotification(Translate('driving_' .. (SB.seatbelt and 'seatbeltOn' or 'seatbeltOff')), 5000, 'info')
+            ESX.ShowNotification(Translate('driving_' .. (SB.seatbelt and 'seatbeltOn' or 'seatbeltOff')), 'info', 5000, TranslateCap('notification_title'), nil)
         end,
     })
 end

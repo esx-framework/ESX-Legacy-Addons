@@ -70,7 +70,7 @@ end
 
 local function notifyClientError(err)
     if ESX and ESX.ShowNotification then
-        ESX.ShowNotification(err or 'Action failed.', 'error')
+        ESX.ShowNotification(err or 'Action failed.', 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 

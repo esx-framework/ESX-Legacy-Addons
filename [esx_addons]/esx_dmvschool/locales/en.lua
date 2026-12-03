@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'DMV School',
     ['you_paid'] = 'you paid $%s to the DMV school',
     ['go_next_point'] = 'go to the next point!',
     ['in_town_speed'] = 'entered town, pay attention to your speed! Speed Limit: %s km/h',

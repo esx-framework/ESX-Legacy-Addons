@@ -138,7 +138,7 @@ local function insertBill(targetIdentifier, senderIdentifier, targetType, target
     local xTarget = ESX.Player(targetIdentifier)
 
     if insertedId and xTarget then
-        xTarget.showNotification(TranslateCap('received_invoice'))
+        xTarget.showNotification(TranslateCap('received_invoice'), 'info', nil, TranslateCap('notification_title'), nil)
     end
 
     return insertedId
@@ -572,7 +572,7 @@ xLib.callback.registerCompat('esx_billing:payBill', function(source, cb, billId,
                 TriggerEvent('esx_billing:paidBill', source, billId)
 
                 if xPlayer.isCurrent() == true then
-                    xPlayer.showNotification(TranslateCap('paid_invoice', ESX.Math.GroupDigits(amount)))
+                    xPlayer.showNotification(TranslateCap('paid_invoice', ESX.Math.GroupDigits(amount)), 'success', nil, TranslateCap('notification_title'), nil)
                 end
             end,
         })

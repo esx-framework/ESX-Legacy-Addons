@@ -30,9 +30,9 @@ start esx_service
 ESX.TriggerServerCallback('esx_service:enableService', function(canTakeService, maxInService, inServiceCount)
 
   if canTakeService then
-    ESX.ShowNotification('You enabled service')
+    ESX.ShowNotification('You enabled service', nil, nil, nil, nil)
   else
-    ESX.ShowNotification('Service is full: ' .. inServiceCount .. '/' .. maxInService)
+    ESX.ShowNotification('Service is full: ' .. inServiceCount .. '/' .. maxInService, nil, nil, nil, nil)
   end
 
 end, 'taxi')

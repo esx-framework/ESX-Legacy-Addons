@@ -316,6 +316,6 @@ AddEventHandler('esx_mechanicjob:onNPCJobMissionCompleted', function(targetNetId
         account.addMoney(total)
     end)
 
-    TriggerClientEvent('esx:showNotification', source, TranslateCap('your_comp_earned') .. total)
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('your_comp_earned') .. total, 'success', nil, TranslateCap('notification_title'), nil)
     TriggerClientEvent('esx_mechanicjob:npcJobCompleted', source, targetNetId)
 end)

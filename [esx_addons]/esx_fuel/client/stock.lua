@@ -43,11 +43,11 @@ CreateThread(function()
                         local called, ok, result, liters, pay = pcall(xLib.callback.await, 'esx_fuel:deliver', false)
 
                         if not called then
-                            ESX.ShowNotification(_U('error_invalid'))
+                            ESX.ShowNotification(_U('error_invalid'), 'error', nil, _U('notification_title'), nil)
                         elseif ok then
-                            ESX.ShowNotification(_U('delivered', result, liters, pay))
+                            ESX.ShowNotification(_U('delivered', result, liters, pay), 'success', nil, _U('notification_title'), nil)
                         else
-                            ESX.ShowNotification(_U(('error_%s'):format(result or 'invalid')))
+                            ESX.ShowNotification(_U(('error_%s'):format(result or 'invalid')), 'error', nil, _U('notification_title'), nil)
                         end
 
                         delivering = false

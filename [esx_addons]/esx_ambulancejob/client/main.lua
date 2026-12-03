@@ -35,7 +35,7 @@ AddEventHandler('esx_ambulancejob:useItem', function(itemName)
             end
 
             TriggerEvent('esx_ambulancejob:heal', 'big', true)
-            ESX.ShowNotification(TranslateCap('used_medikit'))
+            ESX.ShowNotification(TranslateCap('used_medikit'), 'success', nil, TranslateCap('notification_title'), nil)
         end)
     elseif itemName == 'bandage' then
         local lib, anim = 'anim@heists@narcotics@funding@gang_idle', 'gang_chatting_idle01' -- TODO better animations
@@ -53,7 +53,7 @@ AddEventHandler('esx_ambulancejob:useItem', function(itemName)
             end
 
             TriggerEvent('esx_ambulancejob:heal', 'small', true)
-            ESX.ShowNotification(TranslateCap('used_bandage'))
+            ESX.ShowNotification(TranslateCap('used_bandage'), 'success', nil, TranslateCap('notification_title'), nil)
         end)
     end
 end)

@@ -80,7 +80,7 @@ local function payHaircut(source, cb, skin, account)
 
             print(('[esx_barbershop] Appearance save failed for player %s: %s'):format(source, reason))
         elseif player.isCurrent() == true then
-            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)))
+            TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)), 'success', nil, TranslateCap('notification_title'), nil)
         end
 
         player.endAccountOperation()

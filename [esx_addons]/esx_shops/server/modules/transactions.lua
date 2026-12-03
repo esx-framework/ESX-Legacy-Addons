@@ -62,7 +62,7 @@ local function processPurchase(source, purchaseData, zone, cb)
     if not ValidateInventorySpace(source, validatedItems) then
         local message = _U('inventory_full')
 
-        xPlayer.showNotification(message)
+        xPlayer.showNotification(message, 'info', nil, _U('notification_title'), nil)
         cb(false, message)
         return
     end
@@ -73,7 +73,7 @@ local function processPurchase(source, purchaseData, zone, cb)
     if not hasEnough then
         local message = _U('not_enough_money', ESX.Math.GroupDigits(missingAmount))
 
-        xPlayer.showNotification(message)
+        xPlayer.showNotification(message, 'info', nil, _U('notification_title'), nil)
         cb(false, message)
         return
     end
@@ -81,7 +81,7 @@ local function processPurchase(source, purchaseData, zone, cb)
     if not ValidateInventorySpaceFinal(source, validatedItems) then
         local message = _U('inventory_full')
 
-        xPlayer.showNotification(message)
+        xPlayer.showNotification(message, 'info', nil, _U('notification_title'), nil)
         cb(false, message)
         return
     end
@@ -125,7 +125,7 @@ local function processPurchase(source, purchaseData, zone, cb)
         message = _U('purchase_success', ESX.Math.GroupDigits(actualTotal))
     end
 
-    xPlayer.showNotification(message)
+    xPlayer.showNotification(message, 'info', nil, _U('notification_title'), nil)
     cb(true, message)
 end
 

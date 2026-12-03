@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 local Strings = {
+    ['notification_title'] = 'Shops',
     -- Notifications
     ['shop_loading'] = '~r~Shop is still loading, please wait...',
     ['purchase_success'] = 'Purchase successful! Total: $%s',

@@ -141,7 +141,7 @@ AddEventHandler('esx_drugs:sellDrug', function(itemName, amount)
     local xItem = xPlayer.getInventoryItem(itemName)
 
     if xItem == nil or xItem.count < amount then
-        xPlayer.showNotification(TranslateCap('dealer_notenough'))
+        xPlayer.showNotification(TranslateCap('dealer_notenough'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -161,7 +161,7 @@ AddEventHandler('esx_drugs:sellDrug', function(itemName, amount)
         xPlayer.addMoney(price, 'Drugs Sold')
     end
 
-    xPlayer.showNotification(TranslateCap('dealer_sold', amount, xItem.label, ESX.Math.GroupDigits(price)))
+    xPlayer.showNotification(TranslateCap('dealer_sold', amount, xItem.label, ESX.Math.GroupDigits(price)), 'success', nil, TranslateCap('notification_title'), nil)
     playersSellingDrugs[src] = nil
 end)
 
@@ -231,7 +231,7 @@ AddEventHandler('esx_drugs:pickedUpCannabis', function(plantCoords)
             if xPlayer.canCarryItem('cannabis', amount) then
                 xPlayer.addInventoryItem('cannabis', amount)
             else
-                xPlayer.showNotification(TranslateCap('weed_inventoryfull'))
+                xPlayer.showNotification(TranslateCap('weed_inventoryfull'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         end)
     else
@@ -284,7 +284,7 @@ AddEventHandler('esx_drugs:processCannabis', function()
     local xCannabis = xPlayer.getInventoryItem('cannabis')
 
     if not xCannabis or xCannabis.count < 3 then
-        xPlayer.showNotification(TranslateCap('weed_processingenough'))
+        xPlayer.showNotification(TranslateCap('weed_processingenough'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -305,19 +305,19 @@ AddEventHandler('esx_drugs:processCannabis', function()
             end
 
             if not ValidateProcessCannabis(src) then
-                xPlayer.showNotification(TranslateCap('weed_processingtoofar'))
+                xPlayer.showNotification(TranslateCap('weed_processingtoofar'), 'error', nil, TranslateCap('notification_title'), nil)
                 break
             end
 
             local xCannabis = xPlayer.getInventoryItem('cannabis')
 
             if not xCannabis or xCannabis.count < 3 then
-                xPlayer.showNotification(TranslateCap('weed_processingenough'))
+                xPlayer.showNotification(TranslateCap('weed_processingenough'), 'error', nil, TranslateCap('notification_title'), nil)
                 break
             end
 
             if not xPlayer.canSwapItem('cannabis', 3, 'marijuana', 1) then
-                xPlayer.showNotification(TranslateCap('weed_processingfull'))
+                xPlayer.showNotification(TranslateCap('weed_processingfull'), 'error', nil, TranslateCap('notification_title'), nil)
                 break
             end
 
@@ -334,7 +334,7 @@ AddEventHandler('esx_drugs:processCannabis', function()
                 break
             end
 
-            xPlayer.showNotification(TranslateCap('weed_processed'))
+            xPlayer.showNotification(TranslateCap('weed_processed'), 'success', nil, TranslateCap('notification_title'), nil)
         end
 
         playersProcessingCannabis[src] = nil

@@ -20,7 +20,7 @@ local function openAmountMenu(name, title, maxAmount, callback)
         local amount = tonumber(data.value)
 
         if not amount or amount < 1 or amount > maxAmount then
-            ESX.ShowNotification(TranslateCap('invalid_quantity'))
+            ESX.ShowNotification(TranslateCap('invalid_quantity'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -72,7 +72,7 @@ function Mechanic.openActionsMenu()
                 local uniform = getWorkWear(skin, jobSkin)
 
                 if not uniform then
-                    ESX.ShowNotification(TranslateCap('no_outfit'), 'error')
+                    ESX.ShowNotification(TranslateCap('no_outfit'), 'error', nil, TranslateCap('notification_title'), nil)
                     return
                 end
 
@@ -105,7 +105,7 @@ end
 
 function Mechanic.openHarvestMenu()
     if not ESX.PlayerData.job or (Config.EnablePlayerManagement and ESX.PlayerData.job.grade_name == 'recrue') then
-        ESX.ShowNotification(TranslateCap('not_experienced_enough'))
+        ESX.ShowNotification(TranslateCap('not_experienced_enough'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -131,7 +131,7 @@ end
 
 function Mechanic.openCraftMenu()
     if not ESX.PlayerData.job or (Config.EnablePlayerManagement and ESX.PlayerData.job.grade_name == 'recrue') then
-        ESX.ShowNotification(TranslateCap('not_experienced_enough'))
+        ESX.ShowNotification(TranslateCap('not_experienced_enough'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -221,7 +221,7 @@ local function openBillingMenu(title)
     local closestPlayer, closestDistance = xLib.game.getClosestPlayer()
 
     if closestPlayer == -1 or closestDistance > 3.0 then
-        ESX.ShowNotification(TranslateCap('no_players_nearby'), 'info')
+        ESX.ShowNotification(TranslateCap('no_players_nearby'), 'info', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -229,14 +229,14 @@ local function openBillingMenu(title)
         local amount = tonumber(data.value)
 
         if not amount or amount < 0 or amount > 250000 then
-            ESX.ShowNotification(TranslateCap('amount_invalid'), 'error')
+            ESX.ShowNotification(TranslateCap('amount_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
         local closestPlayer, closestDistance = xLib.game.getClosestPlayer()
 
         if closestPlayer == -1 or closestDistance > 3.0 then
-            ESX.ShowNotification(TranslateCap('no_players_nearby'), 'info')
+            ESX.ShowNotification(TranslateCap('no_players_nearby'), 'info', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -249,7 +249,7 @@ end
 
 local function ensureOutsideVehicle(playerPed)
     if IsPedSittingInAnyVehicle(playerPed) then
-        ESX.ShowNotification(TranslateCap('inside_vehicle'))
+        ESX.ShowNotification(TranslateCap('inside_vehicle'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -267,9 +267,9 @@ local function runVehicleScenario(vehicle, scenario, duration, successKey, actio
 
         if Mechanic.vehicleExists(vehicle) and Mechanic.requestEntityControl(vehicle, 1000) then
             action(vehicle)
-            ESX.ShowNotification(TranslateCap(successKey))
+            ESX.ShowNotification(TranslateCap(successKey), 'success', nil, TranslateCap('notification_title'), nil)
         else
-            ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+            ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         ClearPedTasksImmediately(playerPed)
@@ -287,7 +287,7 @@ local function handleHijackVehicle()
     local vehicle = Mechanic.getVehicleInDirection()
 
     if not vehicle then
-        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -307,7 +307,7 @@ local function handleRepairVehicle()
     local vehicle = Mechanic.getVehicleInDirection()
 
     if not vehicle then
-        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -329,7 +329,7 @@ local function handleCleanVehicle()
     local vehicle = Mechanic.getVehicleInDirection()
 
     if not vehicle then
-        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'))
+        ESX.ShowNotification(TranslateCap('no_vehicle_nearby'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -339,7 +339,7 @@ local function handleCleanVehicle()
 end
 
 local function impoundVehicle(vehicle)
-    ESX.ShowNotification(TranslateCap('vehicle_impounded'))
+    ESX.ShowNotification(TranslateCap('vehicle_impounded'), 'info', nil, TranslateCap('notification_title'), nil)
     Mechanic.markVehicleImpounded(vehicle)
     Mechanic.deleteVehicle(vehicle)
 end
@@ -353,7 +353,7 @@ local function handleImpoundVehicle()
         if GetPedInVehicleSeat(vehicle, -1) == playerPed then
             impoundVehicle(vehicle)
         else
-            ESX.ShowNotification(TranslateCap('must_seat_driver'))
+            ESX.ShowNotification(TranslateCap('must_seat_driver'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         return
@@ -364,7 +364,7 @@ local function handleImpoundVehicle()
     if vehicle then
         impoundVehicle(vehicle)
     else
-        ESX.ShowNotification(TranslateCap('must_near'))
+        ESX.ShowNotification(TranslateCap('must_near'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end
 
@@ -373,12 +373,12 @@ local function handleTowVehicle()
     local flatbedVehicle = Mechanic.getNearbyFlatbed(playerPed)
 
     if not Mechanic.vehicleExists(flatbedVehicle) or not IsVehicleModel(flatbedVehicle, `flatbed`) then
-        ESX.ShowNotification(TranslateCap('imp_flatbed'))
+        ESX.ShowNotification(TranslateCap('imp_flatbed'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
     if IsPedInAnyVehicle(playerPed, false) then
-        ESX.ShowNotification(TranslateCap('inside_vehicle'))
+        ESX.ShowNotification(TranslateCap('inside_vehicle'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -386,22 +386,22 @@ local function handleTowVehicle()
         local targetVehicle = Mechanic.getVehicleInDirection()
 
         if not targetVehicle then
-            ESX.ShowNotification(TranslateCap('no_veh_att'))
+            ESX.ShowNotification(TranslateCap('no_veh_att'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
         if targetVehicle == flatbedVehicle then
-            ESX.ShowNotification(TranslateCap('cant_attach_own_tt'))
+            ESX.ShowNotification(TranslateCap('cant_attach_own_tt'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
         if not Mechanic.attachVehicleToFlatbed(targetVehicle, flatbedVehicle) then
-            ESX.ShowNotification(TranslateCap('no_veh_att'))
+            ESX.ShowNotification(TranslateCap('no_veh_att'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
         State.currentlyTowedVehicle = targetVehicle
-        ESX.ShowNotification(TranslateCap('vehicle_success_attached'))
+        ESX.ShowNotification(TranslateCap('vehicle_success_attached'), 'success', nil, TranslateCap('notification_title'), nil)
 
         if Mechanic.isNPCTargetVehicle(targetVehicle) then
             State.npcTargetTowableNetId = State.npcTargetTowableNetId or Mechanic.getVehicleNetId(targetVehicle)
@@ -417,13 +417,13 @@ local function handleTowVehicle()
 
     if not Mechanic.vehicleExists(State.currentlyTowedVehicle) then
         State.currentlyTowedVehicle = nil
-        ESX.ShowNotification(TranslateCap('no_veh_att'))
+        ESX.ShowNotification(TranslateCap('no_veh_att'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
     if Mechanic.isNPCTargetVehicle(State.currentlyTowedVehicle) then
         if not State.npcTargetDeleterZone then
-            ESX.ShowNotification(TranslateCap('not_right_place'))
+            ESX.ShowNotification(TranslateCap('not_right_place'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -432,7 +432,7 @@ local function handleTowVehicle()
         local flatbedNetId = Mechanic.getVehicleNetId(flatbedVehicle)
 
         if not State.npcTargetTowableNetId or not flatbedNetId then
-            ESX.ShowNotification(TranslateCap('not_right_veh'))
+            ESX.ShowNotification(TranslateCap('not_right_veh'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -442,23 +442,23 @@ local function handleTowVehicle()
     end
 
     if not Mechanic.detachVehicleFromFlatbed(State.currentlyTowedVehicle, flatbedVehicle) then
-        ESX.ShowNotification(TranslateCap('no_veh_att'))
+        ESX.ShowNotification(TranslateCap('no_veh_att'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
     if State.npcOnJob then
-        ESX.ShowNotification(TranslateCap('not_right_veh'))
+        ESX.ShowNotification(TranslateCap('not_right_veh'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     State.currentlyTowedVehicle = nil
-    ESX.ShowNotification(TranslateCap('veh_det_succ'))
+    ESX.ShowNotification(TranslateCap('veh_det_succ'), 'success', nil, TranslateCap('notification_title'), nil)
 end
 
 local function openObjectSpawnerMenu()
     local playerPed = PlayerPedId()
 
     if IsPedSittingInAnyVehicle(playerPed) then
-        ESX.ShowNotification(TranslateCap('inside_vehicle'))
+        ESX.ShowNotification(TranslateCap('inside_vehicle'), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 

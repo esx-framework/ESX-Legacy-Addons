@@ -1834,7 +1834,7 @@ xLib.callback.registerCompat('esx_garage:transferVehicle', function(source, cb, 
             return { success = false }
         end
 
-        target.showNotification(TranslateCap('received_vehicle', row.plate))
+        target.showNotification(TranslateCap('received_vehicle', row.plate), 'success', nil, TranslateCap('notification_title'), nil)
 
         TriggerEvent('esx_garage:vehicleTransferred', source, targetId, row.plate, xPlayer.identifier, target.identifier)
 

@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    notification_title = 'HUD',
     toggleHud = 'Turn HUD on / off',
     indicatorLeft = 'Left indicator',
     indicatorRight = 'Right indicator',

@@ -12,7 +12,7 @@ ESX.RegisterUsableItem('blowpipe', function(source)
     xPlayer.removeInventoryItem('blowpipe', 1)
 
     TriggerClientEvent('esx_mechanicjob:onHijack', source)
-    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_blowtorch'))
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_blowtorch'), 'success', nil, TranslateCap('notification_title'), nil)
 end)
 
 local function useRepairKit(source, itemName)
@@ -33,7 +33,7 @@ local function useRepairKit(source, itemName)
     end
 
     TriggerClientEvent('esx_mechanicjob:onFixkit', source)
-    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_repair_kit'))
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_repair_kit'), 'success', nil, TranslateCap('notification_title'), nil)
 end
 
 ESX.RegisterUsableItem('fixkit', function(source)
@@ -55,5 +55,5 @@ ESX.RegisterUsableItem('carokit', function(source)
     xPlayer.removeInventoryItem('carokit', 1)
 
     TriggerClientEvent('esx_mechanicjob:onCarokit', source)
-    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_body_kit'))
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_used_body_kit'), 'success', nil, TranslateCap('notification_title'), nil)
 end)

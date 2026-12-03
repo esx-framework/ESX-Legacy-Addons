@@ -45,17 +45,17 @@ ESX.SecureNetEvent('esx_paymentgateway:test', function(test)
         local answered, result = pcall(charge, account)
 
         if not answered then
-            return ESX.ShowNotification(TranslateCap('payment_unconfirmed'), 'error')
+            return ESX.ShowNotification(TranslateCap('payment_unconfirmed'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         if type(result) == 'table' and result.ok == true then
             local method = Payment.methodOf(account)
 
-            ESX.ShowNotification(TranslateCap('test_paid', test.amount, method and Translate('ui_' .. method) or account), 'success')
+            ESX.ShowNotification(TranslateCap('test_paid', test.amount, method and Translate('ui_' .. method) or account), 'success', nil, TranslateCap('notification_title'), nil)
         else
             local code = type(result) == 'table' and result.reason
 
-            ESX.ShowNotification(Payment.failureText(account, code) or TranslateCap('payment_failed'), 'error')
+            ESX.ShowNotification(Payment.failureText(account, code) or TranslateCap('payment_failed'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)

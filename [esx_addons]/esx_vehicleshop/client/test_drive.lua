@@ -79,7 +79,7 @@ local function failStart(drive)
     S.finishTestDrive(false)
 
     if ESX.IsPlayerLoaded() and not IsEntityDead(PlayerPedId()) then
-        ESX.ShowNotification(S.translate('dealership_test_failed'), 'error', nil, S.translate('dealership_title'))
+        ESX.ShowNotification(S.translate('dealership_test_failed'), 'error', nil, S.translate('dealership_title'), nil)
     end
 
     return nil, 'spawn_failed'

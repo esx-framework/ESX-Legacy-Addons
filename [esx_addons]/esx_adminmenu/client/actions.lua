@@ -343,7 +343,7 @@ end
 
 local function notifyAction(message, notificationType)
     if ESX and ESX.ShowNotification then
-        ESX.ShowNotification(message, notificationType or 'success')
+        ESX.ShowNotification(message, notificationType or 'success', nil, TranslateCap('notification_title'), nil)
     end
 end
 
@@ -1249,7 +1249,7 @@ RegisterNetEvent('esx-adminmenu:client:setModel', function(model)
 
     if not modelHash then
         if ESX and ESX.ShowNotification then
-            ESX.ShowNotification(err or 'Invalid model.', 'error')
+            ESX.ShowNotification(err or 'Invalid model.', 'error', nil, TranslateCap('notification_title'), nil)
         end
         return
     end
@@ -1275,7 +1275,7 @@ RegisterNetEvent('esx-adminmenu:client:setRadioChannel', function(channel)
     end)
 
     if not ok and ESX and ESX.ShowNotification then
-        ESX.ShowNotification('pma-voice radio export was not available.', 'error')
+        ESX.ShowNotification('pma-voice radio export was not available.', 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 

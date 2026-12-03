@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 return {
+    ['notification_title'] = 'Payment Gateway',
     -- Dialog. {amount} is filled with the formatted money by the page.
     ['ui_heading'] = 'Payment',
     ['ui_choose'] = 'Pay with',

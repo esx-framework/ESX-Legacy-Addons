@@ -36,7 +36,7 @@ function Pump.fillVehicle(vehicle, fuel, liters, price)
         pcall(xLib.callback.await, 'esx_fuel:finishRefuel', false, 0)
         Pump.filling = false
         Fuel.setBusy('filling', false)
-        return ESX.ShowNotification(_U('error_control'))
+        return ESX.ShowNotification(_U('error_control'), 'error', nil, _U('notification_title'), nil)
     end
 
     Fuel.loadLevel(vehicle)
@@ -96,8 +96,8 @@ function Pump.fillVehicle(vehicle, fuel, liters, price)
     local unit = fuel.kind == 'electric' and 'kWh' or 'L'
 
     if called and ok and refund and refund > 0 then
-        ESX.ShowNotification(_U('refuel_refund', math.floor(delivered + 0.5), unit, refund))
+        ESX.ShowNotification(_U('refuel_refund', math.floor(delivered + 0.5), unit, refund), 'success', nil, _U('notification_title'), nil)
     else
-        ESX.ShowNotification(_U('refuel_done', math.floor(delivered + 0.5), unit))
+        ESX.ShowNotification(_U('refuel_done', math.floor(delivered + 0.5), unit), 'success', nil, _U('notification_title'), nil)
     end
 end

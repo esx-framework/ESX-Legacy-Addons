@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 return {
+    ['notification_title'] = 'Garage',
     ['parking_blip_name'] = 'Garage',
     ['Impound_blip_name'] = 'Impound',
     ['access_parking'] = 'press [E] to access the car park.',

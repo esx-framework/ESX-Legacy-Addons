@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Ambulance Job',
     -- Cloakroom
     ['cloakroom'] = 'Locker Room',
     ['ems_clothes_civil'] = 'Civilian Clothes',
@@ -25,8 +26,8 @@ Locales['en'] = {
     ['garage_storeitem'] = 'Store vehicle in garage',
     ['garage_buyitem'] = 'Vehicle shop',
     ['shop_item'] = '$%s',
-    ['vehicleshop_title'] = 'Yehicle Shop',
-    ['vehicleshop_confirm'] = 'Yo you want to buy this vehicle?',
+    ['vehicleshop_title'] = 'Vehicle Shop',
+    ['vehicleshop_confirm'] = 'Do you want to buy this vehicle?',
     ['vehicleshop_bought'] = 'You have bought %s for $%s',
     ['vehicleshop_money'] = 'You cannot afford that vehicle',
     ['vehicleshop_awaiting_model'] = 'The vehicle is currently DOWNLOADING & LOADING please wait',

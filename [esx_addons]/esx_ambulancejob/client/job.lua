@@ -71,7 +71,7 @@ function OpenMobileAmbulanceActionsMenu()
                 if data2.current.value == 'search' then
                     TriggerServerEvent('esx_ambulancejob:svsearch')
                 elseif closestPlayer == -1 or closestDistance > 1.0 then
-                    ESX.ShowNotification(TranslateCap('no_players'))
+                    ESX.ShowNotification(TranslateCap('no_players'), 'error', nil, TranslateCap('notification_title'), nil)
                 else
                     if data2.current.value == 'revive' then
                         revivePlayer(closestPlayer)
@@ -85,19 +85,19 @@ function OpenMobileAmbulanceActionsMenu()
                                     local playerPed = PlayerPedId()
 
                                     isBusy = true
-                                    ESX.ShowNotification(TranslateCap('heal_inprogress'))
+                                    ESX.ShowNotification(TranslateCap('heal_inprogress'), 'info', nil, TranslateCap('notification_title'), nil)
                                     TaskStartScenarioInPlace(playerPed, 'CODE_HUMAN_MEDIC_TEND_TO_DEAD', 0, true)
                                     Wait(10000)
                                     ClearPedTasks(playerPed)
 
                                     TriggerServerEvent('esx_ambulancejob:heal', GetPlayerServerId(closestPlayer), 'small')
-                                    ESX.ShowNotification(TranslateCap('heal_complete', GetPlayerName(closestPlayer)))
+                                    ESX.ShowNotification(TranslateCap('heal_complete', GetPlayerName(closestPlayer)), 'success', nil, TranslateCap('notification_title'), nil)
                                     isBusy = false
                                 else
-                                    ESX.ShowNotification(TranslateCap('player_not_conscious'))
+                                    ESX.ShowNotification(TranslateCap('player_not_conscious'), 'error', nil, TranslateCap('notification_title'), nil)
                                 end
                             else
-                                ESX.ShowNotification(TranslateCap('not_enough_bandage'))
+                                ESX.ShowNotification(TranslateCap('not_enough_bandage'), 'error', nil, TranslateCap('notification_title'), nil)
                             end
                         end, 'bandage')
                     elseif data2.current.value == 'big' then
@@ -110,19 +110,19 @@ function OpenMobileAmbulanceActionsMenu()
                                     local playerPed = PlayerPedId()
 
                                     isBusy = true
-                                    ESX.ShowNotification(TranslateCap('heal_inprogress'))
+                                    ESX.ShowNotification(TranslateCap('heal_inprogress'), 'info', nil, TranslateCap('notification_title'), nil)
                                     TaskStartScenarioInPlace(playerPed, 'CODE_HUMAN_MEDIC_TEND_TO_DEAD', 0, true)
                                     Wait(10000)
                                     ClearPedTasks(playerPed)
 
                                     TriggerServerEvent('esx_ambulancejob:heal', GetPlayerServerId(closestPlayer), 'big')
-                                    ESX.ShowNotification(TranslateCap('heal_complete', GetPlayerName(closestPlayer)))
+                                    ESX.ShowNotification(TranslateCap('heal_complete', GetPlayerName(closestPlayer)), 'success', nil, TranslateCap('notification_title'), nil)
                                     isBusy = false
                                 else
-                                    ESX.ShowNotification(TranslateCap('player_not_conscious'))
+                                    ESX.ShowNotification(TranslateCap('player_not_conscious'), 'error', nil, TranslateCap('notification_title'), nil)
                                 end
                             else
-                                ESX.ShowNotification(TranslateCap('not_enough_medikit'))
+                                ESX.ShowNotification(TranslateCap('not_enough_medikit'), 'error', nil, TranslateCap('notification_title'), nil)
                             end
                         end, 'medikit')
                     elseif data2.current.value == 'put_in_vehicle' then
@@ -150,7 +150,7 @@ function revivePlayer(closestPlayer)
                 local playerPed = PlayerPedId()
                 local lib, anim = 'mini@cpr@char_a@cpr_str', 'cpr_pumpchest'
 
-                ESX.ShowNotification(TranslateCap('revive_inprogress'))
+                ESX.ShowNotification(TranslateCap('revive_inprogress'), 'info', nil, TranslateCap('notification_title'), nil)
 
                 for i = 1, 15 do
                     Wait(900)
@@ -163,10 +163,10 @@ function revivePlayer(closestPlayer)
 
                 TriggerServerEvent('esx_ambulancejob:revive', GetPlayerServerId(closestPlayer))
             else
-                ESX.ShowNotification(TranslateCap('player_not_unconscious'))
+                ESX.ShowNotification(TranslateCap('player_not_unconscious'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            ESX.ShowNotification(TranslateCap('not_enough_medikit'))
+            ESX.ShowNotification(TranslateCap('not_enough_medikit'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         isBusy = false
@@ -474,7 +474,7 @@ function OpenPharmacyMenu()
             local amount = tonumber(data2.value)
 
             if not amount or amount <= 0 then
-                ESX.ShowNotification('Invalid quantity')
+                ESX.ShowNotification('Invalid quantity', 'error', nil, TranslateCap('notification_title'), nil)
             else
                 menu2.close()
 
@@ -511,7 +511,7 @@ AddEventHandler('esx_ambulancejob:heal', function(healType, quiet)
     end
 
     if not quiet then
-        ESX.ShowNotification(TranslateCap('healed'))
+        ESX.ShowNotification(TranslateCap('healed'), 'success', nil, TranslateCap('notification_title'), nil)
     end
 end)
 
@@ -605,7 +605,7 @@ AddEventHandler('esx_ambulancejob:PlayerDistressed', function(playerId, playerCo
             print('[^2INFO^7] Player Distress Recived - ID:^5' .. tostring(playerId) .. '^7')
         end
 
-        ESX.ShowNotification(TranslateCap('unconscious_found'), 'error', 10000)
+        ESX.ShowNotification(TranslateCap('unconscious_found'), 'error', 10000, TranslateCap('notification_title'), nil)
 
         if deadPlayerBlips[playerId] then
             RemoveBlip(deadPlayerBlips[playerId])

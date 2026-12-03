@@ -3,6 +3,7 @@
 
 Locales['en'] = {
     -- General UI Texts
+    ['notification_title'] = 'Admin Menu',
     ['admin_menu'] = 'Admin Menu',
     ['admin_dashboard'] = 'Admin Dashboard',
     ['dashboard_home'] = 'Dashboard Home',

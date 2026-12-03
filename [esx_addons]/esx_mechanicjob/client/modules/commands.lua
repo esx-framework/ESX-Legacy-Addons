@@ -22,7 +22,7 @@ RegisterCommand('mechanicjob', function()
             Mechanic.stopNPCJob(true)
             State.npcLastCancel = GetGameTimer()
         else
-            ESX.ShowNotification(TranslateCap('wait_five'), 'error')
+            ESX.ShowNotification(TranslateCap('wait_five'), 'error', nil, TranslateCap('notification_title'), nil)
         end
 
         return
@@ -31,7 +31,7 @@ RegisterCommand('mechanicjob', function()
     if IsPedInAnyVehicle(playerPed, false) and IsVehicleModel(GetVehiclePedIsIn(playerPed, false), `flatbed`) then
         Mechanic.startNPCJob()
     else
-        ESX.ShowNotification(TranslateCap('must_in_flatbed'), 'error')
+        ESX.ShowNotification(TranslateCap('must_in_flatbed'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end, false)
 

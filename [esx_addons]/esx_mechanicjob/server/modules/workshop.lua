@@ -122,25 +122,25 @@ local function processWorkshopAction(source, actionName, session)
             local item = xPlayer.getInventoryItem(action.item)
 
             if not item or (item.count or 0) >= action.max then
-                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'))
+                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'), 'error', nil, TranslateCap('notification_title'), nil)
                 setWorkshopAction(source, actionName, false)
                 return
             end
 
             if not xPlayer.canCarryItem(action.item, 1) or xPlayer.addInventoryItem(action.item, 1) ~= true then
-                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'))
+                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'), 'error', nil, TranslateCap('notification_title'), nil)
                 setWorkshopAction(source, actionName, false)
                 return
             end
         elseif action.mode == 'craft' then
             if not hasCraftingMaterials(xPlayer, action) then
-                TriggerClientEvent('esx:showNotification', source, TranslateCap(action.missingNotification))
+                TriggerClientEvent('esx:showNotification', source, TranslateCap(action.missingNotification), 'error', nil, TranslateCap('notification_title'), nil)
                 setWorkshopAction(source, actionName, false)
                 return
             end
 
             if not xPlayer.canSwapItem(action.input, 1, action.output, 1) then
-                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'))
+                TriggerClientEvent('esx:showNotification', source, TranslateCap('you_do_not_room'), 'error', nil, TranslateCap('notification_title'), nil)
                 setWorkshopAction(source, actionName, false)
                 return
             end
@@ -189,7 +189,7 @@ local function startWorkshopAction(source, actionName)
     end
 
     if action.mode == 'craft' and not hasCraftingMaterials(xPlayer, action) then
-        TriggerClientEvent('esx:showNotification', source, TranslateCap(action.missingNotification))
+        TriggerClientEvent('esx:showNotification', source, TranslateCap(action.missingNotification), 'error', nil, TranslateCap('notification_title'), nil)
         return
     end
 
@@ -201,7 +201,7 @@ local function startWorkshopAction(source, actionName)
 
     session.identifier = xPlayer.getIdentifier()
 
-    TriggerClientEvent('esx:showNotification', source, TranslateCap(action.startNotification))
+    TriggerClientEvent('esx:showNotification', source, TranslateCap(action.startNotification), 'success', nil, TranslateCap('notification_title'), nil)
     processWorkshopAction(source, actionName, session)
 end
 

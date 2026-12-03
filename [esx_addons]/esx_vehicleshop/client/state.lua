@@ -62,7 +62,7 @@ function S.openShop(id, offerId, action, plate)
     if not data then
         local message = S.translate(err == 'not_ready' and 'dealership_loading' or 'dealership_access_denied')
 
-        ESX.ShowNotification(message, 'error', nil, S.translate('dealership_title'))
+        ESX.ShowNotification(message, 'error', nil, S.translate('dealership_title'), nil)
         return false
     end
 

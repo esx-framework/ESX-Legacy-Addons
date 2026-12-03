@@ -162,7 +162,7 @@ function OpenBuyLicenseMenu(licenseName)
             menuOpen = false
 
             if boughtLicense then
-                ESX.ShowNotification(TranslateCap('license_bought', license.label, ESX.Math.GroupDigits(license.price)))
+                ESX.ShowNotification(TranslateCap('license_bought', license.label, ESX.Math.GroupDigits(license.price)), 'success', nil, TranslateCap('notification_title'), nil)
             else
                 PaymentGateway.NotifyFailure(paymentFailure, TranslateCap('license_bought_fail', license.label))
             end

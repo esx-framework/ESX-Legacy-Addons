@@ -197,7 +197,7 @@ function CanReceiveWeapon(source, xPlayer, weaponName)
     local ox_inventory = GetOxInventory()
 
     if Config.OxInventory and not ox_inventory then
-        xPlayer.showNotification(TranslateCap('cannot_carry'))
+        xPlayer.showNotification(TranslateCap('cannot_carry'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -209,22 +209,22 @@ function CanReceiveWeapon(source, xPlayer, weaponName)
         end)
 
         if not searched or type(count) ~= 'number' then
-            xPlayer.showNotification(TranslateCap('cannot_carry'))
+            xPlayer.showNotification(TranslateCap('cannot_carry'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         if count > 0 then
-            xPlayer.showNotification(TranslateCap('already_owned'))
+            xPlayer.showNotification(TranslateCap('already_owned'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         if not CanCarryOxItem(source, weaponName, 1, metadata) then
-            xPlayer.showNotification(TranslateCap('cannot_carry'))
+            xPlayer.showNotification(TranslateCap('cannot_carry'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         if initialAmmo > 0 and not CanCarryOxItem(source, ammoItemName, initialAmmo) then
-            xPlayer.showNotification(TranslateCap('cannot_carry'))
+            xPlayer.showNotification(TranslateCap('cannot_carry'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
@@ -240,7 +240,7 @@ function CanReceiveWeapon(source, xPlayer, weaponName)
     end
 
     if hasWeapon then
-        xPlayer.showNotification(TranslateCap('already_owned'))
+        xPlayer.showNotification(TranslateCap('already_owned'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -427,26 +427,26 @@ function CanAddWeaponAmmo(source, xPlayer, weaponName, amount, ammoState)
         local ammoItemName = GetOxWeaponAmmoItem(weaponName)
 
         if not ammoItemName then
-            xPlayer.showNotification(TranslateCap('unavailable'))
+            xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         local currentAmmo = NormalizeAmmoCount(GetOxItemCount(source, ammoItemName))
 
         if not currentAmmo then
-            xPlayer.showNotification(TranslateCap('unavailable'))
+            xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         local maxAmmo = GetWeaponShopConfiguredAmmoLimit()
 
         if maxAmmo and (currentAmmo >= maxAmmo or currentAmmo + amount > maxAmmo) then
-            xPlayer.showNotification(TranslateCap('ammo_full'))
+            xPlayer.showNotification(TranslateCap('ammo_full'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
         if not CanCarryOxItem(source, ammoItemName, amount) then
-            xPlayer.showNotification(TranslateCap('cannot_carry'))
+            xPlayer.showNotification(TranslateCap('cannot_carry'), 'error', nil, TranslateCap('notification_title'), nil)
             return false
         end
 
@@ -456,21 +456,21 @@ function CanAddWeaponAmmo(source, xPlayer, weaponName, amount, ammoState)
     local maxAmmo = type(ammoState) == 'table' and NormalizePositiveAmmoLimit(ammoState.maxAmmo) or nil
 
     if not maxAmmo then
-        xPlayer.showNotification(TranslateCap('unavailable'))
+        xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
     local currentAmmo
 
     if type(ammoState) ~= 'table' then
-        xPlayer.showNotification(TranslateCap('unavailable'))
+        xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
     currentAmmo = NormalizeAmmoCount(ammoState.currentAmmo)
 
     if not currentAmmo then
-        xPlayer.showNotification(TranslateCap('unavailable'))
+        xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
@@ -481,12 +481,12 @@ function CanAddWeaponAmmo(source, xPlayer, weaponName, amount, ammoState)
     end
 
     if not currentAmmo then
-        xPlayer.showNotification(TranslateCap('unavailable'))
+        xPlayer.showNotification(TranslateCap('unavailable'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 
     if currentAmmo >= maxAmmo or currentAmmo + amount > maxAmmo then
-        xPlayer.showNotification(TranslateCap('ammo_full'))
+        xPlayer.showNotification(TranslateCap('ammo_full'), 'error', nil, TranslateCap('notification_title'), nil)
         return false
     end
 

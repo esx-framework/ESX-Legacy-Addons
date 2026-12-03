@@ -57,7 +57,7 @@ function ShowJobListingMenu()
 
         if not ok or not result or not result.ok then
             closeMenu()
-            ESX.ShowNotification(TranslateCap('open_failed'), 'error')
+            ESX.ShowNotification(TranslateCap('open_failed'), 'error', nil, TranslateCap('notification_title'), nil)
             return
         end
 
@@ -92,7 +92,7 @@ local function submit(action, data, cb)
         })
 
         if ok and result and result.ok then
-            ESX.ShowNotification(TranslateCap('new_job', result.profile.job.label), 'success')
+            ESX.ShowNotification(TranslateCap('new_job', result.profile.job.label), 'success', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end

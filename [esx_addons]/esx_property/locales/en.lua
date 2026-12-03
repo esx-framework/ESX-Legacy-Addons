@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Property',
     --- CCTV Strings ------
 
     ['take_picture'] = 'Take Picture',
