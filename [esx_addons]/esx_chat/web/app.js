@@ -37,6 +37,14 @@
         { name: '/try', description: 'Try an action' }
     ];
 
+    const RP_MESSAGE_LABELS = new Map([
+        ['me', '/ME'],
+        ['do', '/DO'],
+        ['environment', '/ENVIRONMENT'],
+        ['dice', '/DICE'],
+        ['try', '/TRY']
+    ]);
+
     const EMOJI_CATEGORIES = [
         { id: 'smileys', label: 'Smileys', icon: '😀', emojis: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','🙂','🙃','😉','😍','🥰','😘','😎','🤓','🥳','😏','😒','😔','😢','😭','😡','🤬','😱','😴','🤔','🫡','🤯'] },
         { id: 'people', label: 'People', icon: '👋', emojis: ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','🙏','💪'] },
@@ -285,8 +293,21 @@
         time.className = 'message-time';
         time.textContent = message.time || nowTime();
 
+        const meta = document.createElement('div');
+        meta.className = 'message-meta';
+        meta.appendChild(time);
+
+        const commandLabel = RP_MESSAGE_LABELS.get(type);
+
+        if (commandLabel) {
+            const command = document.createElement('span');
+            command.className = 'message-command';
+            command.textContent = commandLabel;
+            meta.appendChild(command);
+        }
+
         copy.append(title, text);
-        card.append(icon, copy, time);
+        card.append(icon, copy, meta);
         messageList.appendChild(card);
 
         while (messageList.children.length > state.keepMessages) {

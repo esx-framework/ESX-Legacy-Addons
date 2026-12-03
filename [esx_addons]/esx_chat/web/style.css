@@ -202,14 +202,34 @@ button {
     white-space: normal;
 }
 
-.message-time {
+.message-meta {
     align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: calc(var(--u) * 7);
     padding-top: calc(var(--u) * 15);
     padding-left: calc(var(--u) * 10);
+}
+
+.message-time {
     color: rgba(255, 255, 255, 0.92);
     font-size: calc(var(--u) * 12);
     font-weight: 400;
     line-height: 1;
+    white-space: nowrap;
+}
+
+.message-command {
+    padding: calc(var(--u) * 3) calc(var(--u) * 6);
+    border: calc(var(--u) * 1) solid rgba(var(--primary-rgb), 0.28);
+    border-radius: calc(var(--u) * 4);
+    background: rgba(var(--primary-rgb), 0.10);
+    color: var(--primary);
+    font-size: calc(var(--u) * 9);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
     white-space: nowrap;
 }
 
