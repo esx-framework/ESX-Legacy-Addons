@@ -134,45 +134,45 @@ xLib.callback.register('esx_joblisting:open', function(source)
     local player = ESX.Player(source)
 
     if not player then
-        return {ok = false}
+        return { ok = false }
     end
 
     if not openLimiter:consume(source) then
-        return {ok = false}
+        return { ok = false }
     end
 
     if not IsNearCentre(source) then
-        return {ok = false}
+        return { ok = false }
     end
 
-    return {ok = true, jobs = getJobs(player), profile = profileFor(player)}
+    return { ok = true, jobs = getJobs(player), profile = profileFor(player) }
 end)
 
 local function changeJob(source, name)
     local player = ESX.Player(source)
 
     if not player or type(name) ~= 'string' or not IsNearCentre(source) then
-        return {ok = false, message = TranslateCap('visit_center')}
+        return { ok = false, message = TranslateCap('visit_center') }
     end
 
     if not IsJobAvailable(name) then
-        return {ok = false, message = TranslateCap('job_unavailable')}
+        return { ok = false, message = TranslateCap('job_unavailable') }
     end
 
     if player.getJob().name == name then
-        return {ok = false, message = TranslateCap('already_job')}
+        return { ok = false, message = TranslateCap('already_job') }
     end
 
     local now = GetGameTimer()
 
     if lastChange[source] and now - lastChange[source] < 1500 then
-        return {ok = false, message = TranslateCap('change_cooldown')}
+        return { ok = false, message = TranslateCap('change_cooldown') }
     end
 
     lastChange[source] = now
     player.setJob(name, 0)
 
-    return {ok = true, profile = profileFor(player)}
+    return { ok = true, profile = profileFor(player) }
 end
 
 xLib.callback.register('esx_joblisting:apply', function(source, name)
@@ -207,14 +207,11 @@ exports('UpdateJobProgress', function(playerId, name, data)
                 break
             end
 
-            if type(key) ~= 'string' then
-                key = tostring(key)
-            end
-
+            local normalizedKey = type(key) ~= 'string' and tostring(key) or key
             local valid = type(value) == 'number' and math.abs(value) < 1e15 or type(value) == 'string' and #value <= 64
 
-            if key ~= 'extra' and valid then
-                progress.stats[key] = value
+            if normalizedKey ~= 'extra' and valid then
+                progress.stats[normalizedKey] = value
                 count = count + 1
             end
         end
@@ -230,8 +227,8 @@ exports('UpdateJobProgress', function(playerId, name, data)
                 local entry = data.stats.extra[i]
 
                 if type(entry) == 'table' then
-                    local label = xLib.validation.string(entry.label, {maxLength = 64})
-                    local value = xLib.validation.string(type(entry.value) == 'number' and tostring(entry.value) or entry.value, {maxLength = 64})
+                    local label = xLib.validation.string(entry.label, { maxLength = 64 })
+                    local value = xLib.validation.string(type(entry.value) == 'number' and tostring(entry.value) or entry.value, { maxLength = 64 })
 
                     if label and value then
                         extra[#extra + 1] = {
@@ -257,8 +254,8 @@ exports('UpdateJobProgress', function(playerId, name, data)
             local task = data.tasks[i]
 
             if type(task) == 'table' then
-                local title = xLib.validation.string(task.title, {maxLength = 64})
-                local description = xLib.validation.string(task.description, {maxLength = 128})
+                local title = xLib.validation.string(task.title, { maxLength = 64 })
+                local description = xLib.validation.string(task.description, { maxLength = 128 })
                 local current = xLib.validation.integer(task.current, 0, 100000, 'floor')
                 local target = xLib.validation.integer(task.target, 0, 100000, 'floor')
 
