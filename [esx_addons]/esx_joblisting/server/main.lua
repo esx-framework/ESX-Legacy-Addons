@@ -205,14 +205,12 @@ exports('UpdateJobProgress', function(playerId, name, data)
                 break
             end
 
-            if type(key) ~= 'string' then
-                key = tostring(key)
-            end
+            local normalizedKey = type(key) ~= 'string' and tostring(key) or key
+            local valid = type(value) == 'number' and math.abs(value) < 1e15
+                or type(value) == 'string' and #value <= 64
 
-            local valid = type(value) == 'number' and math.abs(value) < 1e15 or type(value) == 'string' and #value <= 64
-
-            if key ~= 'extra' and valid then
-                progress.stats[key] = value
+            if normalizedKey ~= 'extra' and valid then
+                progress.stats[normalizedKey] = value
                 count = count + 1
             end
         end
