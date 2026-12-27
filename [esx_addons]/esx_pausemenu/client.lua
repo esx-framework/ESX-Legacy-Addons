@@ -5,6 +5,7 @@ local isOpen = false
 local isOpening = false
 local openRequest = 0
 local closedAt = 0
+local uiFocusedAt = 0
 local nativePauseOpen = false
 local uiText
 local uiLanguage
@@ -15,6 +16,22 @@ local NATIVE_MAP_CLOSE_CONTROLS <const> = {
     202, -- INPUT_FRONTEND_CANCEL / ESC
     322 -- INPUT_REPLAY_EXIT / ESC
 }
+
+-- True while another UI (phone, chat, shop) is open, and until the key that closed it has been released.
+local function isKeyUsedByOtherUi()
+    local now = GetGameTimer()
+    local recent = now - uiFocusedAt <= REOPEN_GUARD_MS
+
+    if IsNuiFocused() or (recent and (
+        IsDisabledControlPressed(0, Config.Controls.pause) or
+        IsDisabledControlPressed(0, Config.Controls.pauseAlt)
+    )) then
+        uiFocusedAt = now
+        return true
+    end
+
+    return recent
+end
 
 local function debugPrint(message)
     if Config.Debug then
@@ -75,7 +92,7 @@ local function getLocationData()
     }
 end
 
-local function closeMenu(restoreDeathFocus)
+local function closeMenu()
     if not isOpen and not isOpening then
         return
     end
@@ -85,10 +102,6 @@ local function closeMenu(restoreDeathFocus)
     closedAt = GetGameTimer()
     xLib.nui.close({ type = "close" })
     TriggerScreenblurFadeOut(Config.ScreenBlurMs + 0.0)
-
-    if restoreDeathFocus then
-        TriggerEvent("esx_pausemenu:closed")
-    end
 end
 
 local function buildConfigForNui()
@@ -167,8 +180,8 @@ local function openMenu()
 end
 
 local function openNativePause(openMap)
-    nativePauseOpen = true
     closeMenu()
+    nativePauseOpen = true
 
     CreateThread(function()
         Wait(120)
@@ -193,17 +206,16 @@ local function openNativePause(openMap)
         end
 
         nativePauseOpen = false
-        TriggerEvent("esx_pausemenu:closed")
     end)
 end
 
 xLib.nui.register("close", function()
-    closeMenu(true)
+    closeMenu()
     return xLib.nui.ok()
 end)
 
 xLib.nui.register("resume", function()
-    closeMenu(true)
+    closeMenu()
     return xLib.nui.ok()
 end)
 
@@ -235,7 +247,7 @@ end)
 
 RegisterCommand("esx_pausemenu", function()
     if isOpen then
-        closeMenu(true)
+        closeMenu()
     else
         openMenu()
     end
@@ -249,6 +261,8 @@ CreateThread(function()
             DisableControlAction(0, Config.Controls.pause, true)
             DisableControlAction(0, Config.Controls.pauseAlt, true)
 
+            local keyUsed = isKeyUsedByOtherUi()
+
             if isOpen then
                 HideHudAndRadarThisFrame()
                 DisableControlAction(0, 1, true)
@@ -256,7 +270,7 @@ CreateThread(function()
                 DisableControlAction(0, 24, true)
                 DisableControlAction(0, 25, true)
                 DisableControlAction(0, 142, true)
-            elseif not isOpening and GetGameTimer() - closedAt > REOPEN_GUARD_MS and (
+            elseif not keyUsed and not isOpening and GetGameTimer() - closedAt > REOPEN_GUARD_MS and (
                 IsDisabledControlJustReleased(0, Config.Controls.pause) or
                 IsDisabledControlJustReleased(0, Config.Controls.pauseAlt)
             ) then
@@ -293,3 +307,4 @@ AddEventHandler("onResourceStop", function(resourceName)
 end)
 
 debugPrint("loaded")
+
