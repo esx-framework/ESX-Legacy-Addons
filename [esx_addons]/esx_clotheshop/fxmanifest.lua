@@ -8,30 +8,32 @@ game 'gta5'
 author 'ESX-Framework'
 description 'Adds the ability to customise your clothing'
 version '1.0'
-legacyversion '1.16.3'
+legacyversion '1.17.0'
 
 lua54 'yes'
 
 shared_script '@es_extended/imports.lua'
+shared_script '@esx_paymentgateway/imports.lua'
 
 shared_script '@esx_lib/imports.lua'
 server_scripts {
-	'@oxmysql/lib/MySQL.lua',
-	'@es_extended/locale.lua',
-	'locales/*.lua',
-	'config.lua',
-	'server/main.lua'
+    '@oxmysql/lib/MySQL.lua',
+    '@es_extended/locale.lua',
+    'locales/*.lua',
+    'config.lua',
+    'server/main.lua',
 }
 
 client_scripts {
-	'@es_extended/locale.lua',
-	'locales/*.lua',
-	'config.lua',
-	'client/main.lua'
+    '@es_extended/locale.lua',
+    'locales/*.lua',
+    'config.lua',
+    'client/main.lua',
 }
 
 dependencies {
-	'esx_lib',
-	'es_extended',
-	'esx_skin'
+    'esx_lib',
+    'es_extended',
+    'esx_paymentgateway',
+    'esx_skin',
 }

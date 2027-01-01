@@ -69,6 +69,9 @@ const ACTIONS: Record<string, { category: LogCategory; build: Builder }> = {
 	unban: { category: "moderation", build: (_p, t) => `lifted the ban on ${t}` },
 	banChangeExpiry: { category: "moderation", build: (_p, t) => `changed how long ${t} stays banned` },
 	kick: { category: "moderation", build: (p, t) => `kicked ${t}${because(p)}` },
+	report_claim: { category: "moderation", build: (p, t) => `claimed report #${num(p.reportId)} from ${t}` },
+	report_release: { category: "moderation", build: (p, t) => `released report #${num(p.reportId)} from ${t}` },
+	report_resolve: { category: "moderation", build: (p, t) => `resolved report #${num(p.reportId)} from ${t}` },
 
 	killPlayer: { category: "moderation", build: (_p, t) => `killed ${t}` },
 	revivePlayer: { category: "moderation", build: (_p, t) => `revived ${t}` },

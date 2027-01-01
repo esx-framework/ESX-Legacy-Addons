@@ -13,21 +13,27 @@ import type { VehicleSpawnerConfig } from "../stores/user.svelte";
 import { currentPage } from "../stores/navigation.svelte";
 import { stopSpectate } from "./admin";
 import { copyToClipboardChromium } from "../util/util";
+import { fetchNui } from "./fetchNUI";
+import { clipboard } from "../stores/clipboard.svelte";
 import type { Player } from "../../tabs/players/types/player";
 import type { Impound } from "../types/impounds";
 
 type NuiMessage =
-	| { action: "initResource"; data: { translations: Translations; serverData: ServerState; impounds: Record<string, Impound> | Impound[]; vehicleConfig?: VehicleSpawnerConfig } }
+	| { action: "initResource"; data: { translations: Translations; serverData: ServerState; impounds: Record<string, Impound> | Impound[]; vehicleConfig?: VehicleSpawnerConfig; canManageReports?: boolean } }
 	| { action: "openAdmin"; data: Player[] }
-	| { action: "openAdminDashboard"; data: { players: Player[]; serverData?: ServerState; selectedPlayerId?: number; impounds?: Record<string, Impound> | Impound[] } }
-	| { action: "openAdminMenu"; data?: { serverData?: ServerState; impounds?: Record<string, Impound> | Impound[] } }
+	| { action: "openAdminDashboard"; data: { players: Player[]; serverData?: ServerState; selectedPlayerId?: number; selectedPage?: "reports"; canManageReports?: boolean; impounds?: Record<string, Impound> | Impound[] } }
+	| { action: "reportFormPing" }
+	| { action: "openReportForm"; data: { translations: Translations; minMessageLength: number; maxMessageLength: number } }
+	| { action: "openAdminMenu"; data?: { canManageReports?: boolean; serverData?: ServerState; impounds?: Record<string, Impound> | Impound[] } }
 	| { action: "updateServerData"; data: ServerState }
 	| { action: "updatePopulationDensity"; data: Partial<ServerEnvironmentState> }
 	| { action: "adminMenuState"; data: { action: string; active: boolean; value?: string } }
 	| { action: "updatePlayers"; data: Player[] }
 	| { action: "stopSpectate"; data: boolean }
 	| { action: "closeAdmin" }
-	| { action: "copyToClipboard"; data: string };
+	| { action: "copyToClipboard"; data: string; requestId?: number }
+	| { action: "showClipboard"; data: string; requestId?: number }
+	| { action: "closeClipboard"; requestId?: number };
 
 listenNui<NuiMessage>((msg) => {
 	switch (msg.action) {
@@ -42,6 +48,11 @@ listenNui<NuiMessage>((msg) => {
 
 			uiState.setImpounds(msg.data.impounds ?? {});
 			uiState.setVehicleConfig(msg.data.vehicleConfig);
+
+			if (msg.data.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			break;
 
 		case "openAdmin":
@@ -57,13 +68,34 @@ listenNui<NuiMessage>((msg) => {
 			if (msg.data.impounds) {
 				uiState.setImpounds(msg.data.impounds);
 			}
+
+			if (msg.data.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			uiState.openDashboard(msg.data.players ?? [], msg.data.selectedPlayerId ?? null);
-			if (msg.data.selectedPlayerId !== undefined) {
+
+			if (msg.data.selectedPage === "reports" && uiState.canManageReports) {
+				currentPage.set("reports");
+			} else if (msg.data.selectedPlayerId !== undefined) {
 				currentPage.set("ply_management");
 			}
 			break;
 
+		case "reportFormPing":
+			void fetchNui("reports:ready");
+			break;
+
+		case "openReportForm":
+			translations.set(msg.data.translations ?? {});
+			uiState.openReportForm({ minMessageLength: msg.data.minMessageLength, maxMessageLength: msg.data.maxMessageLength });
+			break;
+
 		case "openAdminMenu":
+			if (msg.data?.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			if (msg.data?.serverData) {
 				server.set(msg.data.serverData);
 			}
@@ -99,11 +131,22 @@ listenNui<NuiMessage>((msg) => {
 
 		case "closeAdmin":
 			uiState.close();
+			clipboard.close();
+			break;
+		case "showClipboard":
+			clipboard.open(msg.data, msg.requestId);
+			break;
+		case "closeClipboard":
+			clipboard.close(msg.requestId);
 			break;
 
 		case "copyToClipboard":
 			if (!msg.data) return null;
-			copyToClipboardChromium(msg.data);
+			void copyToClipboardChromium(msg.data).then((success) => {
+				if (Number.isSafeInteger(msg.requestId)) {
+					void fetchNui("clipboardResult", { requestId: msg.requestId, success });
+				}
+			});
 			break;
 	}
 });

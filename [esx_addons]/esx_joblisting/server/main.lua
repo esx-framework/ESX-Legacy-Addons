@@ -7,18 +7,18 @@ local lastChange = {}
 local openLimiter = xLib.rateLimiter({
     capacity = 3,
     refill = 1,
-    interval = 1000
+    interval = 1000,
 })
+
 local listLimiter = xLib.rateLimiter({
     capacity = 3,
     refill = 1,
-    interval = 1000
+    interval = 1000,
 })
 
 local function progressFor(player, job)
     local metadata = player.getMeta() or {}
     local data = metadata.joblisting or {}
-
     return type(data[job]) == 'table' and data[job] or {}
 end
 
@@ -41,7 +41,7 @@ function getJobs(player)
                 rating = details.rating,
                 requirement = details.requirement,
                 location = details.location,
-                tasks = progress.tasks or details.tasks or {}
+                tasks = progress.tasks or details.tasks or {},
             }
         end
     end
@@ -63,7 +63,6 @@ function IsJobAvailable(name)
     end
 
     local job = ESX.GetJobs()[name]
-
     return job ~= nil and job.whitelisted == false and ESX.DoesJobExist(name, 0)
 end
 
@@ -102,7 +101,6 @@ local function profileFor(player)
     local job = player.getJob()
     local progress = progressFor(player, job.name)
     local sex = player.get('sex')
-
     return {
         name = player.getName(),
         id = player.getSource(),
@@ -114,10 +112,10 @@ local function profileFor(player)
             label = job.label,
             gradeLabel = job.grade_label,
             salary = job.grade_salary,
-            unemployed = job.name == Config.UnemployedJob
+            unemployed = job.name == Config.UnemployedJob,
         },
         stats = progress.stats or {},
-        tasks = progress.tasks or {}
+        tasks = progress.tasks or {},
     }
 end
 
@@ -196,7 +194,7 @@ exports('UpdateJobProgress', function(playerId, name, data)
 
     local progress = {
         stats = {},
-        tasks = {}
+        tasks = {},
     }
 
     if type(data.stats) == 'table' then
@@ -208,7 +206,8 @@ exports('UpdateJobProgress', function(playerId, name, data)
             end
 
             local normalizedKey = type(key) ~= 'string' and tostring(key) or key
-            local valid = type(value) == 'number' and math.abs(value) < 1e15 or type(value) == 'string' and #value <= 64
+            local valid = type(value) == 'number' and math.abs(value) < 1e15
+                or type(value) == 'string' and #value <= 64
 
             if normalizedKey ~= 'extra' and valid then
                 progress.stats[normalizedKey] = value
@@ -233,7 +232,7 @@ exports('UpdateJobProgress', function(playerId, name, data)
                     if label and value then
                         extra[#extra + 1] = {
                             label = label,
-                            value = value
+                            value = value,
                         }
                     end
                 end
@@ -264,7 +263,7 @@ exports('UpdateJobProgress', function(playerId, name, data)
                         title = title,
                         description = description,
                         current = current,
-                        target = target
+                        target = target,
                     }
                 end
             end
@@ -272,6 +271,7 @@ exports('UpdateJobProgress', function(playerId, name, data)
     end
 
     local all = (player.getMeta() or {}).joblisting or {}
+
     all[name] = progress
     player.setMeta('joblisting', all)
 

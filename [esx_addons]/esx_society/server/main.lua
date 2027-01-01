@@ -126,7 +126,6 @@ local function isGradeUpdateLimited(source, job, action)
     end
 
     local allowed = limiter:consume(('%s:%s'):format(source, job))
-
     return not allowed
 end
 
@@ -146,121 +145,12 @@ end
 
 local function isBoss(xPlayer)
     local job = xPlayer and xPlayer.getJob()
-
     return job and Config.BossGrades[job.grade_name] and true or false
 end
 
 local function hasSocietyBossAccess(xPlayer, society)
     local job = xPlayer and xPlayer.getJob()
-
     return job and society and job.name == society.name and Config.BossGrades[job.grade_name] and true or false
-end
-
-local function normalizePlate(plate)
-    return xLib.vehiclePlate.normalize(plate, {
-        maxLength = 12,
-    })
-end
-
-local getPlayerCoords = xLib.player.getCoords
-
-local function toVector3(coords)
-    if not coords then
-        return nil
-    end
-
-    if type(coords) == 'vector3' then
-        return coords
-    end
-
-    if coords.x and coords.y and coords.z then
-        return vector3(coords.x, coords.y, coords.z)
-    end
-
-    return nil
-end
-
-local function isNearSocietyGarage(source, societyName)
-    local coords = getPlayerCoords(source)
-    local zones = Config.SocietyGarageZones and Config.SocietyGarageZones[societyName]
-
-    if not coords or type(zones) ~= 'table' then
-        return false
-    end
-
-    for i = 1, #zones do
-        local zoneCoords = toVector3(zones[i])
-
-        if zoneCoords and #(coords - zoneCoords) <= (Config.SocietyGarageDistance or 12.0) then
-            return true
-        end
-    end
-
-    return false
-end
-
-local function canAccessSocietyGarage(source, society)
-    local xPlayer = ESX.Player(source)
-    local job = xPlayer and xPlayer.getJob()
-
-    if not job or not society or job.name ~= society.name then
-        return false
-    end
-
-    return isNearSocietyGarage(source, society.name)
-end
-
-local function validateGarageVehicle(vehicle)
-    if type(vehicle) ~= 'table' then
-        return false
-    end
-
-    local plate = normalizePlate(vehicle.plate)
-
-    if not plate then
-        return false
-    end
-
-    if vehicle.model ~= nil and type(vehicle.model) ~= 'number' and type(vehicle.model) ~= 'string' then
-        return false
-    end
-
-    vehicle.plate = plate
-    return true
-end
-
-local function getGarageVehicleEntity(source, vehicle)
-    local ped = GetPlayerPed(source)
-
-    if not ped or ped == 0 then
-        return nil
-    end
-
-    local entity = GetVehiclePedIsIn(ped, false)
-
-    if not entity or entity == 0 then
-        entity = GetVehiclePedIsIn(ped, true)
-    end
-
-    if not entity or entity == 0 or not DoesEntityExist(entity) then
-        return nil
-    end
-
-    if #(GetEntityCoords(ped) - GetEntityCoords(entity)) > 10.0 then
-        return nil
-    end
-
-    if normalizePlate(GetVehicleNumberPlateText(entity)) ~= vehicle.plate then
-        return nil
-    end
-
-    local model = type(vehicle.model) == 'string' and (tonumber(vehicle.model) or joaat(vehicle.model)) or vehicle.model
-
-    if model ~= nil and GetEntityModel(entity) ~= model then
-        return nil
-    end
-
-    return entity
 end
 
 local function getValidJobGrade(job, grade)
@@ -297,7 +187,7 @@ AddEventHandler('esx_society:checkSocietyBalance', function(society)
     end
 
     TriggerEvent('esx_addonaccount:getSharedAccount', society.account, function(account)
-        TriggerClientEvent('esx:showNotification', xPlayer.src, TranslateCap('check_balance', ESX.Math.GroupDigits(account.money)))
+        TriggerClientEvent('esx:showNotification', xPlayer.src, TranslateCap('check_balance', ESX.Math.GroupDigits(account.money)), 'info', nil, TranslateCap('notification_title'), nil)
     end)
 end)
 
@@ -308,7 +198,7 @@ AddEventHandler('esx_society:withdrawMoney', function(societyName, amount)
     local society = GetSociety(societyName)
 
     if not society then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to withdraw from non-existing society - ^5%s^7!'):format(source, societyName))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to withdraw from ' .. 'non-existing society - ' .. '^5%s^7!')):format(source, societyName))
         return
     end
 
@@ -321,7 +211,7 @@ AddEventHandler('esx_society:withdrawMoney', function(societyName, amount)
     amount = getValidAmount(amount)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if not hasSocietyBossAccess(xPlayer, society) then
@@ -336,9 +226,9 @@ AddEventHandler('esx_society:withdrawMoney', function(societyName, amount)
         if account.money >= amount then
             account.removeMoney(amount)
             xPlayer.addMoney(amount, TranslateCap('money_add_reason'))
-            xPlayer.showNotification(TranslateCap('have_withdrawn', ESX.Math.GroupDigits(amount)))
+            xPlayer.showNotification(TranslateCap('have_withdrawn', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('invalid_amount'))
+            xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -356,14 +246,14 @@ AddEventHandler('esx_society:depositMoney', function(societyName, amount)
     local society = GetSociety(societyName)
 
     if not society then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to deposit to non-existing society - ^5%s^7!'):format(source, societyName))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to deposit to ' .. 'non-existing society - ' .. '^5%s^7!')):format(source, societyName))
         return
     end
 
     amount = getValidAmount(amount)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if xPlayer.getJob().name ~= society.name then
@@ -377,11 +267,11 @@ AddEventHandler('esx_society:depositMoney', function(societyName, amount)
             end
 
             xPlayer.removeMoney(amount, TranslateCap('money_remove_reason'))
-            xPlayer.showNotification(TranslateCap('have_deposited', ESX.Math.GroupDigits(amount)))
+            xPlayer.showNotification(TranslateCap('have_deposited', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
             account.addMoney(amount)
         end)
     else
-        xPlayer.showNotification(TranslateCap('invalid_amount'))
+        xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 end)
 
@@ -402,7 +292,7 @@ AddEventHandler('esx_society:washMoney', function(society, amount)
     local registeredSociety = GetSociety(society)
 
     if not amount then
-        return xPlayer.showNotification(TranslateCap('invalid_amount'))
+        return xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if not registeredSociety or not hasSocietyBossAccess(xPlayer, registeredSociety) then
@@ -410,70 +300,10 @@ AddEventHandler('esx_society:washMoney', function(society, amount)
     end
 
     if account and account.money >= amount and SocietyEconomy.queue(xPlayer, society, amount) then
-        xPlayer.showNotification(TranslateCap('you_have', ESX.Math.GroupDigits(amount)))
+        xPlayer.showNotification(TranslateCap('you_have', ESX.Math.GroupDigits(amount)), 'info', nil, TranslateCap('notification_title'), nil)
     else
-        xPlayer.showNotification(TranslateCap('invalid_amount'))
+        xPlayer.showNotification(TranslateCap('invalid_amount'), 'error', nil, TranslateCap('notification_title'), nil)
     end
-end)
-
-RegisterServerEvent('esx_society:putVehicleInGarage')
-
-AddEventHandler('esx_society:putVehicleInGarage', function(societyName, vehicle)
-    local source = source
-    local society = GetSociety(societyName)
-
-    if not society or not canAccessSocietyGarage(source, society) or not validateGarageVehicle(vehicle) then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to put vehicle in non-existing society garage - ^5%s^7!'):format(source, societyName))
-        return
-    end
-
-    local entity = getGarageVehicleEntity(source, vehicle)
-
-    if not entity then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to store a vehicle they are not using in society garage - ^5%s^7!'):format(source, societyName))
-        return
-    end
-
-    vehicle.model = GetEntityModel(entity)
-
-    TriggerEvent('esx_datastore:getSharedDataStore', society.datastore, function(store)
-        local garage = store.get('garage') or {}
-
-        for i = 1, #garage do
-            if normalizePlate(garage[i].plate) == vehicle.plate then
-                return
-            end
-        end
-
-        table.insert(garage, vehicle)
-        store.set('garage', garage)
-        DeleteEntity(entity)
-    end)
-end)
-
-RegisterServerEvent('esx_society:removeVehicleFromGarage')
-
-AddEventHandler('esx_society:removeVehicleFromGarage', function(societyName, vehicle)
-    local source = source
-    local society = GetSociety(societyName)
-
-    if not society or not canAccessSocietyGarage(source, society) or not validateGarageVehicle(vehicle) then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to remove vehicle from non-existing society garage - ^5%s^7!'):format(source, societyName))
-        return
-    end
-
-    TriggerEvent('esx_datastore:getSharedDataStore', society.datastore, function(store)
-        local garage = store.get('garage') or {}
-
-        for i = 1, #garage, 1 do
-            if normalizePlate(garage[i].plate) == vehicle.plate then
-                table.remove(garage, i)
-                break
-            end
-        end
-
-        store.set('garage', garage)
-    end)
 end)
 
 xLib.callback.registerCompat('esx_society:getSocietyMoney', function(source, cb, societyName)
@@ -481,7 +311,7 @@ xLib.callback.registerCompat('esx_society:getSocietyMoney', function(source, cb,
     local xPlayer = ESX.Player(source)
 
     if not society then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to get money from non-existing society - ^5%s^7!'):format(source, societyName))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to get money from ' .. 'non-existing society - ' .. '^5%s^7!')):format(source, societyName))
         return cb(0)
     end
 
@@ -505,7 +335,7 @@ xLib.callback.registerCompat('esx_society:getEmployees', function(source, cb, so
     local xPlayer = ESX.Player(source)
 
     if not hasSocietyBossAccess(xPlayer, registeredSociety) then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to read employees for society - ^5%s^7!'):format(source, tostring(society)))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to read employees for ' .. 'society - ' .. '^5%s^7!')):format(source, tostring(society)))
         return cb({})
     end
 
@@ -567,7 +397,7 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
 
     if actionType == 'fire' then
         if job ~= 'unemployed' or tonumber(grade) ~= 0 then
-            print(('[^3WARNING^7] Player ^5%s^7 attempted invalid fire job assignment - ^5%s:%s^7!'):format(source, tostring(job), tostring(grade)))
+            print((('[^3WARNING^7] Player ^5%s^7 attempted invalid fire ' .. 'job assignment - ' .. '^5%s:%s^7!')):format(source, tostring(job), tostring(grade)))
             return cb(false)
         end
 
@@ -576,7 +406,7 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
         grade = getValidJobGrade(job, grade)
 
         if job ~= xPlayerJob.name or not grade or grade > xPlayerJob.grade then
-            print(('[^3WARNING^7] Player ^5%s^7 attempted to set invalid society job - ^5%s:%s^7!'):format(source, tostring(job), tostring(grade)))
+            print((('[^3WARNING^7] Player ^5%s^7 attempted to set invalid ' .. 'society job - ' .. '^5%s:%s^7!')):format(source, tostring(job), tostring(grade)))
             return cb(false)
         end
     end
@@ -589,7 +419,7 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
 
         MySQL.single('SELECT job FROM users WHERE identifier = ?', { identifier }, function(result)
             if not result or result.job ~= xPlayerJob.name then
-                print(('[^3WARNING^7] Player ^5%s^7 attempted to manage non-society offline player ^5%s^7!'):format(source, tostring(identifier)))
+                print((('[^3WARNING^7] Player ^5%s^7 attempted to ' .. 'manage non-society offline player ' .. '^5%s^7!')):format(source, tostring(identifier)))
                 return cb(false)
             end
 
@@ -602,7 +432,7 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
     end
 
     if actionType ~= 'hire' and xTarget.getJob().name ~= xPlayerJob.name then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to manage non-society player ^5%s^7!'):format(source, xTarget.src))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to manage ' .. 'non-society player ' .. '^5%s^7!')):format(source, xTarget.src))
         return cb(false)
     end
 
@@ -611,14 +441,14 @@ xLib.callback.registerCompat('esx_society:setJob', function(source, cb, identifi
     local xTargetName, xTargetJob = xTarget.getName(), xTarget.getJob()
 
     if actionType == 'hire' then
-        xTarget.showNotification(TranslateCap('you_have_been_hired', job))
-        xPlayer.showNotification(TranslateCap('you_have_hired', xTargetName))
+        xTarget.showNotification(TranslateCap('you_have_been_hired', job), 'info', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_hired', xTargetName), 'info', nil, TranslateCap('notification_title'), nil)
     elseif actionType == 'promote' then
-        xTarget.showNotification(TranslateCap('you_have_been_promoted'))
-        xPlayer.showNotification(TranslateCap('you_have_promoted', xTargetName, xTargetJob.grade_label))
+        xTarget.showNotification(TranslateCap('you_have_been_promoted'), 'info', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_promoted', xTargetName, xTargetJob.grade_label), 'info', nil, TranslateCap('notification_title'), nil)
     elseif actionType == 'fire' then
-        xTarget.showNotification(TranslateCap('you_have_been_fired', xTargetJob.label))
-        xPlayer.showNotification(TranslateCap('you_have_fired', xTargetName))
+        xTarget.showNotification(TranslateCap('you_have_been_fired', xTargetJob.label), 'error', nil, TranslateCap('notification_title'), nil)
+        xPlayer.showNotification(TranslateCap('you_have_fired', xTargetName), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     cb(true)
@@ -637,7 +467,7 @@ xLib.callback.registerCompat('esx_society:setJobSalary', function(source, cb, jo
     end
 
     if not salary then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to setJobSalary over the config limit for ^5%s^7!'):format(source, job))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to setJobSalary over ' .. 'the config limit for ' .. '^5%s^7!')):format(source, job))
         return cb(false)
     end
 
@@ -692,6 +522,7 @@ local UNIFORM_COLUMNS <const> = {
     [0] = 'skin_male',
     [1] = 'skin_female',
 }
+
 local UNIFORM_PROP_DRAWABLES <const> = {
     helmet_1 = true,
     glasses_1 = true,
@@ -706,6 +537,7 @@ local uniformSaveLimiter = xLib.rateLimiter({
     interval = math.max(1, Config.UniformSaveCooldown or 30000),
     staleMs = math.max(60000, (Config.UniformSaveCooldown or 30000) * 4),
 })
+
 local uniformSaveInFlight = {}
 
 local function getUniformComponentBounds(component)
@@ -795,7 +627,7 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     local cooldownLeft = uniformSaveLimiter:retryAfter(job)
 
     if uniformSaveInFlight[job] or cooldownLeft > 0 then
-        xPlayer.showNotification(TranslateCap('uniform_cooldown', math.max(1, math.ceil(math.max(cooldownLeft, 0) / 1000))))
+        xPlayer.showNotification(TranslateCap('uniform_cooldown', math.max(1, math.ceil(math.max(cooldownLeft, 0) / 1000))), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -803,14 +635,14 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     local column = uniform and UNIFORM_COLUMNS[skin.sex] or nil
 
     if not column or not uniform then
-        xPlayer.showNotification(TranslateCap('uniform_failed'))
+        xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
     local identitySex = getIdentitySex(xPlayer)
 
     if identitySex and identitySex ~= skin.sex then
-        xPlayer.showNotification(TranslateCap('uniform_failed'))
+        xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -854,7 +686,7 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
     end
 
     if not changed then
-        xPlayer.showNotification(TranslateCap('uniform_unchanged', gradeLabel))
+        xPlayer.showNotification(TranslateCap('uniform_unchanged', gradeLabel), 'info', nil, TranslateCap('notification_title'), nil)
         return cb(false)
     end
 
@@ -874,17 +706,17 @@ xLib.callback.registerCompat('esx_society:setJobUniform', function(source, cb, j
 
         if not affectedRows or affectedRows == 0 then
             uniformSaveLimiter:reset(job)
-            xPlayer.showNotification(TranslateCap('uniform_failed'))
+            xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
             return cb(false)
         end
 
         if not refreshJobOrFallback(job) then
             uniformSaveLimiter:reset(job)
-            xPlayer.showNotification(TranslateCap('uniform_failed'))
+            xPlayer.showNotification(TranslateCap('uniform_failed'), 'error', nil, TranslateCap('notification_title'), nil)
             return cb(false)
         end
 
-        xPlayer.showNotification(TranslateCap('uniform_saved', gradeLabel))
+        xPlayer.showNotification(TranslateCap('uniform_saved', gradeLabel), 'info', nil, TranslateCap('notification_title'), nil)
         cb(true)
     end)
 end)
@@ -896,11 +728,11 @@ xLib.callback.registerCompat('esx_society:getOnlinePlayers', function(source, cb
     local xPlayer = ESX.Player(source)
 
     if not hasSocietyBossAccess(xPlayer, society) then
-        print(('[^3WARNING^7] Player ^5%s^7 attempted to read online players for society - ^5%s^7!'):format(source, tostring(societyName)))
+        print((('[^3WARNING^7] Player ^5%s^7 attempted to read online players ' .. 'for society - ' .. '^5%s^7!')):format(source, tostring(societyName)))
         return cb({})
     end
 
-    if getOnlinePlayers == false and onlinePlayers == nil then -- Prevent multiple xPlayer loops from running in quick succession
+    if getOnlinePlayers == false and onlinePlayers == nil then
         getOnlinePlayers, onlinePlayers = true, {}
 
         local xPlayers = ESX.ExtendedPlayers() -- Returns all xPlayers
@@ -930,21 +762,6 @@ xLib.callback.registerCompat('esx_society:getOnlinePlayers', function(source, cb
     end -- Wait for the xPlayer loop to finish
 
     cb(onlinePlayers)
-end)
-
-xLib.callback.registerCompat('esx_society:getVehiclesInGarage', function(source, cb, societyName)
-    local society = GetSociety(societyName)
-
-    if not society or not canAccessSocietyGarage(source, society) then
-        print(('[^3WARNING^7] Attempting To get a non-existing society - %s!'):format(societyName))
-        return cb({})
-    end
-
-    TriggerEvent('esx_datastore:getSharedDataStore', society.datastore, function(store)
-        local garage = store.get('garage') or {}
-
-        cb(garage)
-    end)
 end)
 
 xLib.callback.registerCompat('esx_society:isBoss', function(source, cb, job)

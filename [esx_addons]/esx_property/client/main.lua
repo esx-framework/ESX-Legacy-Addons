@@ -18,6 +18,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ]]
+
 local GameBuild = GetGameBuildNumber()
 
 Properties = {}
@@ -143,25 +144,25 @@ RegisterNetEvent('esx_property:syncProperty', function(propertyId, property)
 end)
 
 RegisterNetEvent('esx_property:receivePropertyOffer', function(token, sellerName, propertyName, price)
-    local Elements = {
-        { unselectable = true, title = propertyName, description = ('Offer from %s for $%s'):format(sellerName, ESX.Math.GroupDigits(ESX.Round(price))) },
-        { title = 'Accept', icon = 'fas fa-check', value = 'accept' },
-        { title = 'Decline', icon = 'fas fa-times', value = 'decline' },
-    }
-
-    ESX.OpenContext('right', Elements, function(menu, element)
-        if element.value == 'accept' or element.value == 'decline' then
-            ESX.CloseContext()
-
-            xLib.callback('esx_property:respondToSaleOffer', false, function(Success)
-                if Success then
-                    ESX.ShowNotification('Property purchased.', 'success')
-                elseif element.value == 'accept' then
-                    ESX.ShowNotification(TranslateCap('cannot_sell'), 'error')
-                end
-            end, token, element.value == 'accept')
-        end
-    end)
+    PaymentGateway.Pay(
+        {
+            amount = price,
+            title = propertyName,
+            description = sellerName,
+        },
+        'esx_property:respondToSaleOffer',
+        function(success, reason)
+            if success then
+                ESX.ShowNotification('Property purchased.', 'success', nil, nil, nil)
+            elseif reason == 'cancelled' then
+                xLib.callback('esx_property:respondToSaleOffer', false, function() end, token, false)
+            else
+                ESX.ShowNotification(TranslateCap('cannot_sell'), 'error', nil, nil, nil)
+            end
+        end,
+        token,
+        true
+    )
 end)
 
 RegisterNetEvent('esx_property:giveKeyAccess', function(Property)
@@ -217,10 +218,10 @@ function GiveKeysMenu(Property)
             elseif element.value == 'user' then
                 xLib.callback('esx_property:GiveKey', false, function(KeyGiven)
                     if KeyGiven then
-                        ESX.ShowNotification(TranslateCap('gave_key', element.title), 'success')
+                        ESX.ShowNotification(TranslateCap('gave_key', element.title), 'success', nil, nil, nil)
                         ESX.CloseContext()
                     else
-                        ESX.ShowNotification(TranslateCap('key_cannot_give'), 'error')
+                        ESX.ShowNotification(TranslateCap('key_cannot_give'), 'error', nil, nil, nil)
                     end
                 end, Property, element.index)
             end
@@ -248,10 +249,10 @@ function RemoveKeysMenu(Property)
             elseif element.value == 'user' then
                 xLib.callback('esx_property:RemoveKey', false, function(KeyGiven)
                     if KeyGiven then
-                        ESX.ShowNotification(TranslateCap('key_revoke_success', element.title), 'success')
+                        ESX.ShowNotification(TranslateCap('key_revoke_success', element.title), 'success', nil, nil, nil)
                         ESX.CloseContext()
                     else
-                        ESX.ShowNotification(TranslateCap('key_revoke_error'), 'error')
+                        ESX.ShowNotification(TranslateCap('key_revoke_error'), 'error', nil, nil, nil)
                     end
                 end, Property, element.id)
             end
@@ -304,10 +305,10 @@ function SetPropertyName(Property)
         if element.name == 'confirm' then
             xLib.callback('esx_property:SetPropertyName', false, function(Set)
                 if Set then
-                    ESX.ShowNotification(TranslateCap('name_edit_success', menu.eles[2].inputValue), 'success')
+                    ESX.ShowNotification(TranslateCap('name_edit_success', menu.eles[2].inputValue), 'success', nil, nil, nil)
                     ESX.CloseContext()
                 else
-                    ESX.ShowNotification(TranslateCap('name_edit_error', menu.eles[2].inputValue), 'error')
+                    ESX.ShowNotification(TranslateCap('name_edit_error', menu.eles[2].inputValue), 'error', nil, nil, nil)
                 end
             end, Property, menu.eles[2].inputValue)
         end
@@ -328,18 +329,12 @@ function PropertyMenuElements(PropertyId)
         end
 
         if ESX.PlayerData.identifier == Property.Owner then
-            table.insert(
-                elements,
-                { title = TranslateCap('name_manage'), description = TranslateCap('name_manage_desc'), icon = 'fa-solid fa-signature', value = 'property_name' }
-            )
+            table.insert(elements, { title = TranslateCap('name_manage'), description = TranslateCap('name_manage_desc'), icon = 'fa-solid fa-signature', value = 'property_name' })
         end
 
         if not InProperty then
             if ESX.PlayerData.identifier == Property.Owner then
-                table.insert(
-                    elements,
-                    { title = TranslateCap('key_management'), description = TranslateCap('key_management_desc'), icon = 'fas fa-key', value = 'property_keys' }
-                )
+                table.insert(elements, { title = TranslateCap('key_management'), description = TranslateCap('key_management_desc'), icon = 'fas fa-key', value = 'property_keys' })
                 table.insert(elements, {
                     title = TranslateCap('sell_title'),
                     description = TranslateCap('sell_desc', ESX.Math.GroupDigits(ESX.Round(Property.Price * 0.6))),
@@ -349,17 +344,11 @@ function PropertyMenuElements(PropertyId)
             end
 
             if Config.Raiding.Enabled and Property.Locked and ESX.PlayerData.job and ESX.GetPlayerData().job.name == 'police' then
-                table.insert(
-                    elements,
-                    { title = TranslateCap('raid_title'), description = TranslateCap('raid_desc'), icon = 'fas fa-bomb', value = 'property_raid' }
-                )
+                table.insert(elements, { title = TranslateCap('raid_title'), description = TranslateCap('raid_desc'), icon = 'fas fa-bomb', value = 'property_raid' })
             end
         else
             if (Config.CCTV.Enabled and Properties[PropertyId].cctv.enabled) and (ESX.PlayerData.identifier == Property.Owner or PlayerKeys[PropertyId]) then
-                table.insert(
-                    elements,
-                    { title = TranslateCap('cctv_title'), description = TranslateCap('cctv_desc'), icon = 'fas fa-video', value = 'property_cctv' }
-                )
+                table.insert(elements, { title = TranslateCap('cctv_title'), description = TranslateCap('cctv_desc'), icon = 'fas fa-video', value = 'property_cctv' })
             end
 
             if ESX.PlayerData.identifier == Property.Owner or PlayerKeys[PropertyId] then
@@ -394,11 +383,7 @@ function PropertyMenuElements(PropertyId)
             table.insert(elements, { title = TranslateCap('enter_title'), icon = 'fas fa-door-open', value = 'property_enter' })
         end
 
-        if
-            Property.Locked
-            and not InProperty
-            and not (Config.OwnerCanAlwaysEnter and ESX.PlayerData.identifier == Property.Owner or PlayerKeys[PropertyId])
-        then
+        if Property.Locked and not InProperty and not (Config.OwnerCanAlwaysEnter and ESX.PlayerData.identifier == Property.Owner or PlayerKeys[PropertyId]) then
             table.insert(elements, { title = TranslateCap('knock_title'), icon = 'fa-solid fa-hand-sparkles', value = 'property_knock' })
         end
     else
@@ -434,7 +419,7 @@ end
 
 function OpenPropertyMenu(PropertyId)
     if SettingValue ~= '' then
-        ESX.ShowNotification(TranslateCap('property_editing_error'))
+        ESX.ShowNotification(TranslateCap('property_editing_error'), nil, nil, nil, nil)
         return
     end
 
@@ -451,7 +436,7 @@ function OpenPropertyMenu(PropertyId)
 
                     exports['esx_context']:Refresh(eles)
                 else
-                    ESX.ShowNotification(TranslateCap('unlock_error'), 'error')
+                    ESX.ShowNotification(TranslateCap('unlock_error'), 'error', nil, nil, nil)
                 end
             end, PropertyId)
         end
@@ -463,7 +448,7 @@ function OpenPropertyMenu(PropertyId)
 
                     exports['esx_context']:Refresh(eles)
                 else
-                    ESX.ShowNotification(TranslateCap('lock_error'), 'error')
+                    ESX.ShowNotification(TranslateCap('lock_error'), 'error', nil, nil, nil)
                 end
             end, PropertyId)
         end
@@ -479,15 +464,15 @@ function OpenPropertyMenu(PropertyId)
                         FreezePlayer = true,
                         animation = Config.Raiding.Animation,
                         onFinish = function()
-                            ESX.ShowNotification(TranslateCap('raiding'), 'success')
+                            ESX.ShowNotification(TranslateCap('raiding'), 'success', nil, nil, nil)
                             AttemptHouseEntry(PropertyId)
                         end,
                         onCancel = function()
-                            ESX.ShowNotification(TranslateCap('cancel_raiding'), 'error')
+                            ESX.ShowNotification(TranslateCap('cancel_raiding'), 'error', nil, nil, nil)
                         end,
                     })
                 else
-                    ESX.ShowNotification(TranslateCap('cannot_raid'), 'error')
+                    ESX.ShowNotification(TranslateCap('cannot_raid'), 'error', nil, nil, nil)
                 end
             end, PropertyId)
         end
@@ -528,9 +513,9 @@ function OpenPropertyMenu(PropertyId)
 
                     xLib.callback('esx_property:SetInventoryPosition', false, function(Success)
                         if Success then
-                            ESX.ShowNotification(TranslateCap('storage_pos_success'), 'success')
+                            ESX.ShowNotification(TranslateCap('storage_pos_success'), 'success', nil, nil, nil)
                         else
-                            ESX.ShowNotification(TranslateCap('storage_pos_error'), 'error')
+                            ESX.ShowNotification(TranslateCap('storage_pos_error'), 'error', nil, nil, nil)
                         end
                     end, PropertyId, GetEntityCoords(ESX.PlayerData.ped))
 
@@ -555,9 +540,9 @@ function OpenPropertyMenu(PropertyId)
 
                     xLib.callback('esx_property:SetWardrobePosition', false, function(Success)
                         if Success then
-                            ESX.ShowNotification(TranslateCap('wardrobe_pos_success'), 'success')
+                            ESX.ShowNotification(TranslateCap('wardrobe_pos_success'), 'success', nil, nil, nil)
                         else
-                            ESX.ShowNotification(TranslateCap('wardrobe_pos_error'), 'error')
+                            ESX.ShowNotification(TranslateCap('wardrobe_pos_error'), 'error', nil, nil, nil)
                         end
                     end, PropertyId, GetEntityCoords(ESX.PlayerData.ped))
 
@@ -572,20 +557,28 @@ function OpenPropertyMenu(PropertyId)
             if SettingValue == '' then
                 AttemptHouseExit(PropertyId)
             else
-                ESX.ShowNotification(TranslateCap('please_finish', SettingValue))
+                ESX.ShowNotification(TranslateCap('please_finish', SettingValue), nil, nil, nil, nil)
             end
         end
 
         if element.value == 'property_buy' then
-            xLib.callback('esx_property:buyProperty', false, function(IsBought)
-                if IsBought then
-                    local eles = PropertyMenuElements(PropertyId)
+            PaymentGateway.Pay(
+                {
+                    amount = tonumber(Properties[PropertyId].Price),
+                    title = Properties[PropertyId].Name,
+                },
+                'esx_property:buyProperty',
+                function(IsBought, paymentFailure)
+                    if IsBought then
+                        local eles = PropertyMenuElements(PropertyId)
 
-                    exports['esx_context']:Refresh(eles)
-                else
-                    ESX.ShowNotification(TranslateCap('cannot_afford'), 'error')
-                end
-            end, PropertyId)
+                        exports['esx_context']:Refresh(eles)
+                    else
+                        PaymentGateway.NotifyFailure(paymentFailure, TranslateCap('cannot_afford'))
+                    end
+                end,
+                PropertyId
+            )
         end
 
         if element.value == 'property_sell_re' then
@@ -605,7 +598,7 @@ function OpenPropertyMenu(PropertyId)
 
                                     exports['esx_context']:Refresh(eles)
                                 else
-                                    ESX.ShowNotification(TranslateCap('cannot_sell'), 'error')
+                                    ESX.ShowNotification(TranslateCap('cannot_sell'), 'error', nil, nil, nil)
                                 end
                             end, PropertyId, element.value)
                         end
@@ -615,11 +608,11 @@ function OpenPropertyMenu(PropertyId)
         end
 
         if element.value == 'property_knock' then
-            ESX.ShowNotification(TranslateCap('knock_on_door'), 'success')
+            ESX.ShowNotification(TranslateCap('knock_on_door'), 'success', nil, nil, nil)
 
             xLib.callback('esx_property:KnockOnDoor', false, function(HasKnocked)
                 if not HasKnocked then
-                    ESX.ShowNotification(TranslateCap('nobody_home'), 'error')
+                    ESX.ShowNotification(TranslateCap('nobody_home'), 'error', nil, nil, nil)
                 end
             end, PropertyId)
         end
@@ -631,7 +624,7 @@ function OpenPropertyMenu(PropertyId)
 
                     exports['esx_context']:Refresh(eles)
                 else
-                    ESX.ShowNotification(TranslateCap('cannot_sell'), 'error')
+                    ESX.ShowNotification(TranslateCap('cannot_sell'), 'error', nil, nil, nil)
                 end
             end, PropertyId)
         end
@@ -643,7 +636,7 @@ end
 function AttemptHouseExit(PropertyId)
     local Property = Properties[PropertyId]
 
-    ESX.ShowNotification(TranslateCap('exiting'), 'success')
+    ESX.ShowNotification(TranslateCap('exiting'), 'success', nil, nil, nil)
     FreezeEntityPosition(ESX.PlayerData.ped, true)
     InProperty = false
     CurrentId = 0
@@ -692,11 +685,11 @@ function AttemptHouseEntry(PropertyId)
     local Interior = GetInteriorValues(Property.Interior)
 
     if Interior.type == 'shell' and not Config.Shells then
-        ESX.ShowNotification(TranslateCap('shell_disabled'), 'error')
+        ESX.ShowNotification(TranslateCap('shell_disabled'), 'error', nil, nil, nil)
         return
     end
 
-    ESX.ShowNotification(TranslateCap('entering'), 'success')
+    ESX.ShowNotification(TranslateCap('entering'), 'success', nil, nil, nil)
     CurrentId = PropertyId
     ESX.UI.Menu.CloseAll()
 
@@ -765,30 +758,7 @@ function AttemptHouseEntry(PropertyId)
             if Interior.type == 'shell' then
                 if #(PlayerCoords - vector3(Property.Entrance.x, Property.Entrance.y, 1999)) < 5.0 then
                     Sleep = 0
-                    DrawMarker(
-                        27,
-                        vector3(Property.Entrance.x, Property.Entrance.y, 2000.2),
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        1.0,
-                        1.0,
-                        50,
-                        50,
-                        200,
-                        200,
-                        false,
-                        false,
-                        2,
-                        true,
-                        nil,
-                        nil,
-                        false
-                    )
+                    DrawMarker(27, vector3(Property.Entrance.x, Property.Entrance.y, 2000.2), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 50, 50, 200, 200, false, false, 2, true, nil, nil, false)
 
                     if #(PlayerCoords.xy - vector2(Property.Entrance.x, Property.Entrance.y)) <= 2.5 then
                         Near = true
@@ -854,30 +824,7 @@ function AttemptHouseEntry(PropertyId)
             else
                 if #(PlayerCoords - Interior.pos) < 5.0 then
                     Sleep = 0
-                    DrawMarker(
-                        27,
-                        vector3(Interior.pos.xy, Interior.pos.z - 0.98),
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        1.0,
-                        1.0,
-                        50,
-                        50,
-                        200,
-                        200,
-                        false,
-                        false,
-                        2,
-                        true,
-                        nil,
-                        nil,
-                        false
-                    )
+                    DrawMarker(27, vector3(Interior.pos.xy, Interior.pos.z - 0.98), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 50, 50, 200, 200, false, false, 2, true, nil, nil, false)
 
                     if #(PlayerCoords - Interior.pos) < 2.0 then
                         if not ShowingUIs.Exit then
@@ -909,30 +856,7 @@ function AttemptHouseEntry(PropertyId)
                         if CanDo then
                             if #(PlayerCoords - v) < 5.0 then
                                 Sleep = 0
-                                DrawMarker(
-                                    27,
-                                    vector3(v.xy, v.z - 0.98),
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    1.0,
-                                    1.0,
-                                    200,
-                                    50,
-                                    50,
-                                    200,
-                                    false,
-                                    false,
-                                    2,
-                                    true,
-                                    nil,
-                                    nil,
-                                    false
-                                )
+                                DrawMarker(27, vector3(v.xy, v.z - 0.98), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 200, 50, 50, 200, false, false, 2, true, nil, nil, false)
 
                                 if #(PlayerCoords - v) < 2.0 then
                                     if not ShowingUIs[k] then
@@ -972,10 +896,10 @@ function StoreVehicle(PropertyId)
             if result then
                 SetEntityAsMissionEntity(Vehicle, true, true)
                 DeleteVehicle(Vehicle)
-                ESX.ShowNotification(TranslateCap('store_success'), 'success')
+                ESX.ShowNotification(TranslateCap('store_success'), 'success', nil, nil, nil)
                 return
             else
-                ESX.ShowNotification(TranslateCap('store_error'), 'error')
+                ESX.ShowNotification(TranslateCap('store_error'), 'error', nil, nil, nil)
                 return
             end
         end, PropertyId, VehProperties)
@@ -994,31 +918,21 @@ function AccessGarage(PropertyId)
             ESX.OpenContext('right', elements, function(menu, element)
                 if element.Properties then
                     ESX.CloseContext()
-                    ESX.ShowNotification(TranslateCap('retriving_notify', element.Properties.DisplayName))
+                    ESX.ShowNotification(TranslateCap('retriving_notify', element.Properties.DisplayName), nil, nil, nil, nil)
 
-                    if
-                        xLib.game.isSpawnPointClear(
-                            vector3(Properties[PropertyId].garage.pos.x, Properties[PropertyId].garage.pos.y, Properties[PropertyId].garage.pos.z),
-                            3.0
-                        )
-                    then
-                        xLib.game.spawnVehicle(
-                            element.Properties.model,
-                            Properties[PropertyId].garage.pos,
-                            Properties[PropertyId].garage.Heading,
-                            function(vehicle)
-                                SetEntityAsMissionEntity(vehicle, true, true)
-                                xLib.game.setVehicleProperties(vehicle, element.Properties)
-                                TaskWarpPedIntoVehicle(ESX.PlayerData.ped, vehicle, -1)
-                                SetModelAsNoLongerNeeded(element.Properties.model)
-                                TriggerServerEvent('esx_property:SetVehicleOut', PropertyId, element.index)
-                            end
-                        )
+                    if xLib.game.isSpawnPointClear(vector3(Properties[PropertyId].garage.pos.x, Properties[PropertyId].garage.pos.y, Properties[PropertyId].garage.pos.z), 3.0) then
+                        xLib.game.spawnVehicle(element.Properties.model, Properties[PropertyId].garage.pos, Properties[PropertyId].garage.Heading, function(vehicle)
+                            SetEntityAsMissionEntity(vehicle, true, true)
+                            xLib.game.setVehicleProperties(vehicle, element.Properties)
+                            TaskWarpPedIntoVehicle(ESX.PlayerData.ped, vehicle, -1)
+                            SetModelAsNoLongerNeeded(element.Properties.model)
+                            TriggerServerEvent('esx_property:SetVehicleOut', PropertyId, element.index)
+                        end)
                     end
                 end
             end)
         else
-            ESX.ShowNotification(TranslateCap('cannot_access'), 'error')
+            ESX.ShowNotification(TranslateCap('cannot_access'), 'error', nil, nil, nil)
             return
         end
     end, PropertyId)
@@ -1125,9 +1039,9 @@ function OpenPMQuickMenu(Action)
 
         xLib.callback('esx_property:PMenterOffice', false, function(HasEntered)
             if HasEntered then
-                ESX.ShowNotification(TranslateCap('enter_office'), 'success')
+                ESX.ShowNotification(TranslateCap('enter_office'), 'success', nil, nil, nil)
             else
-                ESX.ShowNotification(TranslateCap('enter_office_error'), 'error')
+                ESX.ShowNotification(TranslateCap('enter_office_error'), 'error', nil, nil, nil)
             end
 
             Wait(1500)
@@ -1139,9 +1053,9 @@ function OpenPMQuickMenu(Action)
 
         xLib.callback('esx_property:PMexitOffice', false, function(HasExited)
             if HasExited then
-                ESX.ShowNotification(TranslateCap('exit_office'), 'success')
+                ESX.ShowNotification(TranslateCap('exit_office'), 'success', nil, nil, nil)
             else
-                ESX.ShowNotification(TranslateCap('exit_office_error'), 'error')
+                ESX.ShowNotification(TranslateCap('exit_office_error'), 'error', nil, nil, nil)
             end
 
             Wait(1500)
@@ -1328,8 +1242,7 @@ RegisterNetEvent('esx_property:CreateProperty', function()
                         if element.index == 'entrance' then
                             local PlayerPos = GetEntityCoords(ESX.PlayerData.ped)
 
-                            HouseData.entrance =
-                                { x = ESX.Math.Round(PlayerPos.x, 2), y = ESX.Math.Round(PlayerPos.y, 2), z = ESX.Math.Round(PlayerPos.z, 2) - 0.98 }
+                            HouseData.entrance = { x = ESX.Math.Round(PlayerPos.x, 2), y = ESX.Math.Round(PlayerPos.y, 2), z = ESX.Math.Round(PlayerPos.z, 2) - 0.98 }
                             Property[7].title = TranslateCap('entrance_set_title')
                             Property[7].description = TranslateCap('entrance_set_description', HouseData.entrance.x, HouseData.entrance.y, HouseData.entrance.z)
                             OpenCreate()
@@ -1355,8 +1268,7 @@ RegisterNetEvent('esx_property:CreateProperty', function()
                             local ints = { { unselectable = true, icon = 'fas fa-warehouse', title = TranslateCap('shell_title') } }
 
                             for i = 1, #Config.Interiors.Shells do
-                                ints[#ints + 1] =
-                                    { title = Config.Interiors.Shells[i].label, index = 'selectedinterior', value = Config.Interiors.Shells[i].value }
+                                ints[#ints + 1] = { title = Config.Interiors.Shells[i].label, index = 'selectedinterior', value = Config.Interiors.Shells[i].value }
                                 exports['esx_context']:Refresh(ints, 'right')
                             end
                         end
@@ -1562,11 +1474,11 @@ RegisterNetEvent('esx_property:CreateProperty', function()
                                 }
 
                                 TriggerServerEvent('esx_property:server:createProperty', newProperty)
-                                ESX.ShowNotification(TranslateCap('create_success'), 'success')
+                                ESX.ShowNotification(TranslateCap('create_success'), 'success', nil, nil, nil)
                                 ESX.CloseContext()
                                 HouseData = {}
                             else
-                                ESX.ShowNotification(TranslateCap('missing_data'), 'error')
+                                ESX.ShowNotification(TranslateCap('missing_data'), 'error', nil, nil, nil)
                             end
                         end
                     end
@@ -1628,22 +1540,14 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                             end
 
                             if Config.Garage.Enabled then
-                                elements[#elements + 1] =
-                                    { title = 'Garage', description = 'Change Garage Settings', icon = 'fa-solid fa-warehouse', value = 'garage' }
+                                elements[#elements + 1] = { title = 'Garage', description = 'Change Garage Settings', icon = 'fa-solid fa-warehouse', value = 'garage' }
                             end
 
                             if Config.CCTV.Enabled then
                                 elements[#elements + 1] = { title = 'CCTV', description = 'Change CCTV Settings', icon = 'fa-solid fa-camera', value = 'cctv' }
                             end
 
-                            if
-                                Config.OxInventory
-                                and Properties[currentProperty].positions.Storage
-                                and (
-                                    ESX.Round(Interior.positions.Storage.x, 2) ~= Properties[currentProperty].positions.Storage.x
-                                    or ESX.Round(Interior.positions.Storage.y, 2) ~= Properties[currentProperty].positions.Storage.y
-                                )
-                            then
+                            if Config.OxInventory and Properties[currentProperty].positions.Storage and (ESX.Round(Interior.positions.Storage.x, 2) ~= Properties[currentProperty].positions.Storage.x or ESX.Round(Interior.positions.Storage.y, 2) ~= Properties[currentProperty].positions.Storage.y) then
                                 elements[#elements + 1] = {
                                     title = 'Reset Storage Position',
                                     description = 'Set Storage Position To Interior Default.',
@@ -1653,10 +1557,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                             end
 
                             if Interior.positions.Wardrobe then
-                                if
-                                    ESX.Round(Interior.positions.Wardrobe.x, 2) ~= ESX.Round(Properties[currentProperty].positions.Wardrobe.x, 2)
-                                    or ESX.Round(Interior.positions.Wardrobe.y, 2) ~= ESX.Round(Properties[currentProperty].positions.Wardrobe.y, 2)
-                                then
+                                if ESX.Round(Interior.positions.Wardrobe.x, 2) ~= ESX.Round(Properties[currentProperty].positions.Wardrobe.x, 2) or ESX.Round(Interior.positions.Wardrobe.y, 2) ~= ESX.Round(Properties[currentProperty].positions.Wardrobe.y, 2) then
                                     elements[#elements + 1] = {
                                         title = 'Reset Wardrobe Position',
                                         description = 'Set Wardrobe Position To Interior Default.',
@@ -1683,10 +1584,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'lock' then
                                     xLib.callback('esx_property:toggleLock', false, function(IsUnlocked)
                                         if IsUnlocked then
-                                            ESX.ShowNotification('Lock Toggled!', 'success')
+                                            ESX.ShowNotification('Lock Toggled!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Lock This Property', 'error')
+                                            ESX.ShowNotification('You Cannot Lock This Property', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1698,10 +1599,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'removeowner' then
                                     xLib.callback('esx_property:evictOwner', false, function(Evicted)
                                         if Evicted then
-                                            ESX.ShowNotification('Owner Evicted!', 'success')
+                                            ESX.ShowNotification('Owner Evicted!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Evict This Owner!', 'error')
+                                            ESX.ShowNotification('You Cannot Evict This Owner!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1793,7 +1694,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'ToggleGarage' then
                                     xLib.callback('esx_property:toggleGarage', false, function(IsUnlocked, enabled)
                                         if IsUnlocked then
-                                            ESX.ShowNotification('Garage Toggled!', 'success')
+                                            ESX.ShowNotification('Garage Toggled!', 'success', nil, nil, nil)
 
                                             local status = enabled and TranslateCap('enabled') or TranslateCap('disabled')
 
@@ -1835,7 +1736,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
 
                                             exports['esx_context']:Refresh(opos, 'right')
                                         else
-                                            ESX.ShowNotification('You ~r~Cannot~s~ Toggle This Option!', 'error')
+                                            ESX.ShowNotification('You ~r~Cannot~s~ Toggle This Option!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1843,7 +1744,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'ToggleCCTV' then
                                     xLib.callback('esx_property:toggleCCTV', false, function(IsUnlocked, enabled)
                                         if IsUnlocked then
-                                            ESX.ShowNotification('CCTV Toggled!', 'success')
+                                            ESX.ShowNotification('CCTV Toggled!', 'success', nil, nil, nil)
 
                                             local status = enabled and TranslateCap('enabled') or TranslateCap('disabled')
 
@@ -1885,7 +1786,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
 
                                             exports['esx_context']:Refresh(opos, 'right')
                                         else
-                                            ESX.ShowNotification('You ~r~Cannot~s~ Toggle This Option!', 'error')
+                                            ESX.ShowNotification('You ~r~Cannot~s~ Toggle This Option!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1903,10 +1804,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                                 if IsChanged then
                                                     ESX.HideUI()
                                                     SettingValue = ''
-                                                    ESX.ShowNotification('Position Changed!', 'success')
+                                                    ESX.ShowNotification('Position Changed!', 'success', nil, nil, nil)
                                                     ManageProperty(currentProperty)
                                                 else
-                                                    ESX.ShowNotification('You ~r~Cannot~s~ Change This Option!', 'error')
+                                                    ESX.ShowNotification('You ~r~Cannot~s~ Change This Option!', 'error', nil, nil, nil)
                                                 end
                                             end, currentProperty, GetEntityHeading(ESX.PlayerData.ped))
 
@@ -1945,10 +1846,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                                         SettingValue = ''
                                                         stage = nil
                                                         ESX.HideUI()
-                                                        ESX.ShowNotification('Angle Changed!', 'success')
+                                                        ESX.ShowNotification('Angle Changed!', 'success', nil, nil, nil)
                                                         ManageProperty(currentProperty)
                                                     else
-                                                        ESX.ShowNotification('You ~r~Cannot~s~ Change This Option!', 'error')
+                                                        ESX.ShowNotification('You ~r~Cannot~s~ Change This Option!', 'error', nil, nil, nil)
                                                     end
                                                 end, currentProperty, Angles)
 
@@ -1961,10 +1862,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'remove_custom_name' then
                                     xLib.callback('esx_property:RemoveCustomName', false, function(Cleared)
                                         if Cleared then
-                                            ESX.ShowNotification('Property Name Reset!', 'success')
+                                            ESX.ShowNotification('Property Name Reset!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Reset This Property`s Name!', 'error')
+                                            ESX.ShowNotification('You Cannot Reset This Property`s Name!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1972,10 +1873,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'refurni' then
                                     xLib.callback('esx_property:RemoveAllfurniture', false, function(Removed)
                                         if Removed then
-                                            ESX.ShowNotification('Furniture Reset!', 'success')
+                                            ESX.ShowNotification('Furniture Reset!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error')
+                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -1983,10 +1884,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'restorage' then
                                     xLib.callback('esx_property:SetInventoryPosition', false, function(Reset)
                                         if Reset then
-                                            ESX.ShowNotification('~b~Storage~s~ Position Reset!', 'success')
+                                            ESX.ShowNotification('~b~Storage~s~ Position Reset!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error')
+                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty, Interior.positions.Storage, true)
                                 end
@@ -1994,10 +1895,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'rewardrobe' then
                                     xLib.callback('esx_property:SetWardrobePosition', false, function(Reset)
                                         if Reset then
-                                            ESX.ShowNotification('~b~Wardrobe~s~ Position Reset!', 'success')
+                                            ESX.ShowNotification('~b~Wardrobe~s~ Position Reset!', 'success', nil, nil, nil)
                                             exports['esx_context']:Refresh(GetData())
                                         else
-                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error')
+                                            ESX.ShowNotification('You Cannot Reset This Property!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty, Interior.positions.Wardrobe, true)
                                 end
@@ -2015,10 +1916,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                         if data4.value then
                                             xLib.callback('esx_property:ChangePrice', false, function(IsChanged)
                                                 if IsChanged then
-                                                    ESX.ShowNotification('Price Changed!', 'success')
+                                                    ESX.ShowNotification('Price Changed!', 'success', nil, nil, nil)
                                                     menu4.close()
                                                 else
-                                                    ESX.ShowNotification('You Cannot Change this property!', 'error')
+                                                    ESX.ShowNotification('You Cannot Change this property!', 'error', nil, nil, nil)
                                                 end
                                             end, currentProperty, tonumber(data4.value))
                                         end
@@ -2042,18 +1943,17 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                             local elements = { { unselectable = true, icon = 'fas fa-warehouse', title = 'Interiors' } }
 
                                             for i = 1, #Config.Interiors[element.value] do
-                                                elements[#elements + 1] =
-                                                    { title = Config.Interiors[element.value][i].label, value = Config.Interiors[element.value][i].value }
+                                                elements[#elements + 1] = { title = Config.Interiors[element.value][i].label, value = Config.Interiors[element.value][i].value }
                                             end
 
                                             ESX.OpenContext('right', elements, function(menu, element)
                                                 if element.value then
                                                     xLib.callback('esx_property:ChangeInterior', false, function(IsChanged)
                                                         if IsChanged then
-                                                            ESX.ShowNotification('Interior Changed!', 'success')
+                                                            ESX.ShowNotification('Interior Changed!', 'success', nil, nil, nil)
                                                             ESX.CloseContext()
                                                         else
-                                                            ESX.ShowNotification('You Cannot Change this property!', 'error')
+                                                            ESX.ShowNotification('You Cannot Change this property!', 'error', nil, nil, nil)
                                                         end
                                                     end, currentProperty, element.value)
                                                 end
@@ -2067,9 +1967,9 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'entrance' then
                                     xLib.callback('esx_property:ChangeEntrance', false, function(IsChanged)
                                         if IsChanged then
-                                            ESX.ShowNotification('Entrance Changed!', 'success')
+                                            ESX.ShowNotification('Entrance Changed!', 'success', nil, nil, nil)
                                         else
-                                            ESX.ShowNotification('You Cannot Change this property!', 'error')
+                                            ESX.ShowNotification('You Cannot Change this property!', 'error', nil, nil, nil)
                                         end
                                     end, currentProperty, GetEntityCoords(ESX.PlayerData.ped))
                                 end
@@ -2094,18 +1994,13 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                         ESX.OpenContext('right', elements, function(menu, element)
                             if element.value then
                                 if element.value == 'goto' then
-                                    SetEntityCoords(
-                                        ESX.PlayerData.ped,
-                                        Properties[currentProperty].Entrance.x,
-                                        Properties[currentProperty].Entrance.y,
-                                        Properties[currentProperty].Entrance.z
-                                    )
-                                    ESX.ShowNotification('Teleported to Property!')
+                                    SetEntityCoords(ESX.PlayerData.ped, Properties[currentProperty].Entrance.x, Properties[currentProperty].Entrance.y, Properties[currentProperty].Entrance.z)
+                                    ESX.ShowNotification('Teleported to Property!', nil, nil, nil, nil)
                                 end
 
                                 if element.value == 'gps' then
                                     SetNewWaypoint(Properties[currentProperty].Entrance.x, Properties[currentProperty].Entrance.y)
-                                    ESX.ShowNotification('GPS Set!')
+                                    ESX.ShowNotification('GPS Set!', nil, nil, nil, nil)
                                 end
 
                                 if element.value == 'back' then
@@ -2115,10 +2010,10 @@ RegisterNetEvent('esx_property:AdminMenu', function()
                                 if element.value == 'delete' then
                                     xLib.callback('esx_property:deleteProperty', false, function(response)
                                         if response then
-                                            ESX.ShowNotification('Property Deleted!', 'success')
+                                            ESX.ShowNotification('Property Deleted!', 'success', nil, TranslateCap('notification_title'), nil)
                                             ESX.CloseContext()
                                         else
-                                            ESX.ShowNotification('You Cannot Delete This Property', 'error')
+                                            ESX.ShowNotification('You Cannot Delete This Property', 'error', nil, TranslateCap('notification_title'), nil)
                                         end
                                     end, currentProperty)
                                 end
@@ -2165,7 +2060,7 @@ RegisterNetEvent('esx_property:AdminMenu', function()
 
             AdminMenu()
         else
-            ESX.ShowNotification('You ~r~Cannot~s~ Access This Menu!', 5000, 'error')
+            ESX.ShowNotification('You ~r~Cannot~s~ Access This Menu!', 'error', 5000, TranslateCap('notification_title'), nil)
         end
     end)
 end)

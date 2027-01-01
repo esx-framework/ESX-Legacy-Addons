@@ -4,102 +4,166 @@
 ESXCatalog.awaitReady()
 
 local PendingAccessoryPurchases = {}
+local purchaseLimiter = xLib.rateLimiter({ capacity = 2, refill = 1, interval = 2000 })
 local ValidAccessories = {
-	ears = 'Ears',
-	mask = 'Mask',
-	helmet = 'Helmet',
-	glasses = 'Glasses'
+    ears = 'Ears',
+    mask = 'Mask',
+    helmet = 'Helmet',
+    glasses = 'Glasses',
 }
 
 local function normalizeAccessory(accessory)
-	return ValidAccessories[string.lower(tostring(accessory or ''))]
+    return ValidAccessories[string.lower(tostring(accessory or ''))]
 end
 
 local function isNearAccessoryShop(source, accessory)
-	local ped = GetPlayerPed(source)
-	local zone = Config.Zones[accessory]
-	if ped <= 0 or not zone or type(zone.Pos) ~= 'table' then return false end
+    local ped = GetPlayerPed(source)
+    local zone = Config.Zones[accessory]
 
-	local coords = GetEntityCoords(ped)
-	for i = 1, #zone.Pos do
-		if #(coords - zone.Pos[i]) <= (Config.ShopDistance or 3.0) then
-			return true
-		end
-	end
+    if ped <= 0 or not zone or type(zone.Pos) ~= 'table' then
+        return false
+    end
 
-	return false
+    local coords = GetEntityCoords(ped)
+
+    for i = 1, #zone.Pos do
+        if #(coords - zone.Pos[i]) <= (Config.ShopDistance or 3.0) then
+            return true
+        end
+    end
+
+    return false
 end
 
-local function beginAccessoryPurchase(source, accessory)
-	local xPlayer = ESX.Player(source)
-	accessory = normalizeAccessory(accessory)
+local function beginAccessoryPurchase(source, accessory, account)
+    local xPlayer = ESX.GetPlayerFromId(source)
 
-	if not xPlayer or not accessory or not isNearAccessoryShop(source, accessory) or xPlayer.getMoney() < Config.Price then
-		return false
-	end
+    accessory = normalizeAccessory(accessory)
 
-	xPlayer.removeMoney(Config.Price, "Accessory Purchase")
-	PendingAccessoryPurchases[source] = PendingAccessoryPurchases[source] or {}
-	PendingAccessoryPurchases[source][accessory] = GetGameTimer() + (Config.PurchaseSessionDuration or 60000)
+    if not xPlayer or not accessory or not isNearAccessoryShop(source, accessory) then
+        return false
+    end
 
-	TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)))
-	return true
+    if not purchaseLimiter:consume(source) then
+        return false, 'busy'
+    end
+
+    local purchases = PendingAccessoryPurchases[source]
+    local pending = purchases and purchases[accessory]
+
+    if pending and pending.player.isCurrent() == true and pending.expires >= GetGameTimer() then
+        return false, 'busy'
+    end
+
+    local charged, failure = PaymentGateway.Charge(xPlayer, account, Config.Price, 'Accessory Purchase')
+
+    if not charged then
+        return false, failure
+    end
+
+    PendingAccessoryPurchases[source] = purchases or {}
+    PendingAccessoryPurchases[source][accessory] = {
+        player = xPlayer,
+        expires = GetGameTimer() + (Config.PurchaseSessionDuration or 60000),
+    }
+
+    TriggerClientEvent('esx:showNotification', source, TranslateCap('you_paid', ESX.Math.GroupDigits(Config.Price)), 'success', nil, TranslateCap('notification_title'), nil)
+    return true
 end
 
 RegisterServerEvent('esx_accessories:pay')
 AddEventHandler('esx_accessories:pay', function(accessory)
-	beginAccessoryPurchase(source, accessory)
+    beginAccessoryPurchase(source, accessory)
 end)
 
 RegisterServerEvent('esx_accessories:save')
 AddEventHandler('esx_accessories:save', function(skin, accessory)
-	local source = source
-	local xPlayer = ESX.Player(source)
-	accessory = normalizeAccessory(accessory)
+    local playerId = source
 
-	if not xPlayer or not accessory or type(skin) ~= 'table' or not isNearAccessoryShop(source, accessory) then return end
-	if not PendingAccessoryPurchases[source] or not PendingAccessoryPurchases[source][accessory] or PendingAccessoryPurchases[source][accessory] < GetGameTimer() then return end
+    accessory = normalizeAccessory(accessory)
 
-	TriggerEvent('esx_datastore:getDataStore', 'user_' .. string.lower(accessory), xPlayer.getIdentifier(), function(store)
-		store.set('has' .. accessory, true)
+    if not accessory or type(skin) ~= 'table' then
+        return
+    end
 
-		local itemSkin = {}
-		local item1 = string.lower(accessory) .. '_1'
-		local item2 = string.lower(accessory) .. '_2'
-		if skin[item1] == nil or skin[item2] == nil then return end
+    local purchases = PendingAccessoryPurchases[playerId]
+    local pending = purchases and purchases[accessory]
 
-		itemSkin[item1] = skin[item1]
-		itemSkin[item2] = skin[item2]
+    if not pending or pending.expires < GetGameTimer() then
+        return
+    end
 
-		store.set('skin', itemSkin)
-		PendingAccessoryPurchases[source][accessory] = nil
-	end)
+    local player = pending.player
+
+    if player.isCurrent() ~= true or not isNearAccessoryShop(playerId, accessory) then
+        return
+    end
+
+    local name = string.lower(accessory)
+    local item1, item2 = name .. '_1', name .. '_2'
+    local minimum = accessory == 'Mask' and 0 or -1
+    local itemSkin = {}
+
+    for _, field in ipairs({ item1, item2 }) do
+        local value = skin[field]
+        local lowerBound = field == item1 and minimum or 0
+
+        if type(value) ~= 'number' or value ~= value or value % 1 ~= 0 then
+            return
+        end
+
+        if value < lowerBound or value > 4095 then
+            return
+        end
+
+        itemSkin[field] = value
+    end
+
+    purchases[accessory] = nil
+
+    local identifier = player.getIdentifier()
+
+    TriggerEvent('esx_datastore:getDataStore', 'user_' .. name, identifier, function(store)
+        if player.isCurrent() ~= true then
+            return
+        end
+
+        if not store then
+            return
+        end
+
+        store.set('skin', itemSkin)
+        store.set('has' .. accessory, true)
+    end)
 end)
 
 xLib.callback.registerCompat('esx_accessories:get', function(source, cb, accessory)
-	local xPlayer = ESX.Player(source)
-	accessory = normalizeAccessory(accessory)
-	if not xPlayer or not accessory then return cb(false, {}) end
+    local xPlayer = ESX.Player(source)
 
-	TriggerEvent('esx_datastore:getDataStore', 'user_' .. string.lower(accessory), xPlayer.getIdentifier(), function(store)
-		local hasAccessory = (store.get('has' .. accessory) and store.get('has' .. accessory) or false)
-		local skin = (store.get('skin') and store.get('skin') or {})
+    accessory = normalizeAccessory(accessory)
 
-		cb(hasAccessory, skin)
-	end)
+    if not xPlayer or not accessory then
+        return cb(false, {})
+    end
 
+    TriggerEvent('esx_datastore:getDataStore', 'user_' .. string.lower(accessory), xPlayer.getIdentifier(), function(store)
+        local hasAccessory = (store.get('has' .. accessory) and store.get('has' .. accessory) or false)
+        local skin = (store.get('skin') and store.get('skin') or {})
+
+        cb(hasAccessory, skin)
+    end)
 end)
 
-xLib.callback.registerCompat('esx_accessories:buy', function(source, cb, accessory)
-	cb(beginAccessoryPurchase(source, accessory))
+xLib.callback.registerCompat('esx_accessories:buy', function(source, cb, accessory, account)
+    cb(beginAccessoryPurchase(source, accessory, account))
 end)
 
 xLib.callback.registerCompat('esx_accessories:checkMoney', function(source, cb, accessory)
-	local xPlayer = ESX.Player(source)
+    local xPlayer = ESX.Player(source)
 
-	cb(xPlayer and normalizeAccessory(accessory) and isNearAccessoryShop(source, normalizeAccessory(accessory)) and xPlayer.getMoney() >= Config.Price)
+    cb(xPlayer and normalizeAccessory(accessory) and isNearAccessoryShop(source, normalizeAccessory(accessory)) and xPlayer.getMoney() >= Config.Price)
 end)
 
 AddEventHandler('esx:playerDropped', function(playerId)
-	PendingAccessoryPurchases[playerId] = nil
+    PendingAccessoryPurchases[playerId] = nil
 end)

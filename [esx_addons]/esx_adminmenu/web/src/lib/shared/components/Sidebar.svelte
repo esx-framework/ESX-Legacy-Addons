@@ -12,8 +12,12 @@
 
 	import { fetchNui } from "../nui/fetchNUI";
 	import { uiState } from "../stores/user.svelte";
+	import { t } from "../util/util";
+
 	import { fetchBanPage, fetchVehiclePage, type NuiSuccess } from "../nui/admin";
 	import type { Player } from "../../tabs/players/types/player";
+
+	const visibleOptions = $derived(sidebarOptions.filter((option) => option.value !== "reports" || uiState.canManageReports));
 
 	type PlayersResponse = NuiSuccess & {
 		players?: Player[];
@@ -58,7 +62,7 @@
 </script>
 
 <nav class="sidebar">
-	{#each sidebarOptions as option, i}
+	{#each visibleOptions as option, i}
 		{@const Icon = option.icon}
 		{@const open = isSectionOpen(option, currentPage.value)}
 
@@ -67,7 +71,7 @@
 				{#if Icon}
 					<Icon class="accordion-icon" />
 				{/if}
-				<span class="label">{option.label}</span>
+				<span class="label">{t(option.labelKey, option.label)}</span>
 			</button>
 			{#if option.subOptions && open}
 				<div class="details" transition:slide>
@@ -83,7 +87,7 @@
 					{/each}
 				</div>
 			{/if}
-			{#if i < sidebarOptions.length - 1}
+			{#if i < visibleOptions.length - 1}
 				<div class="sidebar-divider"></div>
 			{/if}
 		</div>

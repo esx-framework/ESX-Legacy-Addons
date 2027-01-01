@@ -9,7 +9,7 @@ author 'ESX-Framework'
 description 'Allows players to RP as a mechanic (repair and modify vehicles)'
 lua54 'yes'
 version '1.0'
-legacyversion '1.16.3'
+legacyversion '1.17.0'
 
 shared_scripts {
     '@esx_lib/imports.lua',
@@ -20,6 +20,7 @@ client_scripts {
     '@es_extended/locale.lua',
     'locales/*.lua',
     'config.lua',
+    '@esx_garage/integrations/config.lua',
     'client/modules/init.lua',
     'client/modules/utils.lua',
     'client/modules/npc_jobs.lua',
@@ -35,10 +36,12 @@ server_scripts {
     '@es_extended/locale.lua',
     'locales/*.lua',
     'config.lua',
+    '@esx_garage/integrations/config.lua',
     'server/modules/init.lua',
     'server/modules/utils.lua',
     'server/main.lua',
     'server/modules/impound.lua',
+    '@esx_garage/integrations/server.lua',
     'server/modules/workshop.lua',
     'server/modules/npc_jobs.lua',
     'server/modules/items.lua',
@@ -46,6 +49,8 @@ server_scripts {
 }
 
 dependencies {
+    'esx_garage',
+    'esx_datastore',
     'esx_lib',
     'es_extended',
     'esx_society',

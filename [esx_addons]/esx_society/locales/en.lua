@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Society',
     ['previous_page'] = 'Previous page',
     ['next_page'] = 'Next page',
     ['actions'] = 'actions',

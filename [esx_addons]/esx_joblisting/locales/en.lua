@@ -2,6 +2,7 @@
 -- Copyright (C) 2022-2026 ESX Framework
 
 Locales['en'] = {
+    ['notification_title'] = 'Job Center',
     ['new_job'] = 'New Job: ~b~%s~s~ !',
     ['access_job_center'] = 'Press ~b~[%s]~s~ To Open Job Selector.',
     ['job_center'] = 'Select A Job.',
@@ -69,5 +70,5 @@ Locales['en'] = {
     ['ui_no_response'] = 'The server did not respond. Please try again.',
     ['ui_location_marked'] = 'Job location marked on your map.',
     ['ui_location_unavailable'] = 'Location unavailable.',
-    ['ui_location_failed'] = 'Unable to mark the location.'
+    ['ui_location_failed'] = 'Unable to mark the location.',
 }

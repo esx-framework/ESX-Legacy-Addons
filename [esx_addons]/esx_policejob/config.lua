@@ -3,7 +3,8 @@
 
 Config = {}
 
-Config.DrawDistance = 10.0 -- How close do you need to be for the markers to be drawn (in GTA units).
+-- How close do you need to be for the markers to be drawn (in GTA units).
+Config.DrawDistance = 10.0
 Config.ActionVehicleDistance = 2.0 -- How close a vehicle can be for police vehicle actions.
 Config.MarkerType = { Cloakrooms = 20, Armories = 21, BossActions = 22, Vehicles = 36, Helicopters = 34 }
 Config.MarkerSize = { x = 1.5, y = 1.5, z = 0.5 }
@@ -15,10 +16,12 @@ Config.EnableESXIdentity = true -- Enable if you're using esx_identity.
 Config.EnableESXOptionalneeds = false -- Enable if you're using esx_optionalneeds
 Config.EnableLicenses = false -- Enable if you're using esx_license.
 
-Config.EnableHandcuffTimer = true -- Enable handcuff timer? will unrestrain player after the time ends.
+-- Enable handcuff timer? will unrestrain player after the time ends.
+Config.EnableHandcuffTimer = true
 Config.HandcuffTimer = 10 * 60000 -- 10 minutes.
 
-Config.EnableCustomPeds = false -- Enable custom peds in cloak room? See Config.CustomPeds below to customize peds.
+-- Enable custom peds in cloak room? See Config.CustomPeds below to customize peds.
+Config.EnableCustomPeds = false
 
 Config.EnableESXService = false -- Enable esx service?
 Config.MaxInService = -1 -- How many people can be in service at once? Set as -1 to have no limit
@@ -27,12 +30,13 @@ Config.EnableFinePresets = false -- Set to false to use a custom input fields fo
 
 Config.Locale = GetConvar('esx:locale', 'en')
 
+-- Unified persistent garages; existing shop/vehicle positions below are reused.
+Config.GarageIntegration = { minGrade = 0, shared = true, vehiclesPerModel = 4 }
+
 Config.OxInventory = ESX.GetConfig().OxInventory
 
 Config.PoliceStations = {
-
     LSPD = {
-
         Blip = {
             Coords = vector3(425.1, -979.5, 30.7),
             Sprite = 60,
@@ -40,15 +44,12 @@ Config.PoliceStations = {
             Scale = 1.2,
             Colour = 29,
         },
-
         Cloakrooms = {
             vector3(452.6, -992.8, 30.6),
         },
-
         Armories = {
             vector3(451.7, -980.1, 30.6),
         },
-
         Vehicles = {
             {
                 Spawner = vector3(454.6, -1017.4, 28.4),
@@ -60,7 +61,6 @@ Config.PoliceStations = {
                     { coords = vector3(450.9, -1016.5, 28.1), heading = 90.0, radius = 6.0 },
                 },
             },
-
             {
                 Spawner = vector3(473.3, -1018.8, 28.0),
                 InsideShop = vector3(228.5, -993.5, -99.0),
@@ -70,7 +70,6 @@ Config.PoliceStations = {
                 },
             },
         },
-
         Helicopters = {
             {
                 Spawner = vector3(461.1, -981.5, 43.6),
@@ -80,7 +79,6 @@ Config.PoliceStations = {
                 },
             },
         },
-
         BossActions = {
             vector3(448.4, -973.2, 30.6),
         },
@@ -94,36 +92,48 @@ Config.AuthorizedWeapons = {
         { weapon = 'WEAPON_STUNGUN', price = 1500 },
         { weapon = 'WEAPON_FLASHLIGHT', price = 80 },
     },
-
     officer = {
         { weapon = 'WEAPON_APPISTOL', components = { 0, 0, 1000, 4000, nil }, price = 10000 },
-        { weapon = 'WEAPON_ADVANCEDRIFLE', components = { 0, 6000, 1000, 4000, 8000, nil }, price = 50000 },
+        {
+            weapon = 'WEAPON_ADVANCEDRIFLE',
+            components = { 0, 6000, 1000, 4000, 8000, nil },
+            price = 50000,
+        },
         { weapon = 'WEAPON_NIGHTSTICK', price = 0 },
         { weapon = 'WEAPON_STUNGUN', price = 500 },
         { weapon = 'WEAPON_FLASHLIGHT', price = 0 },
     },
-
     sergeant = {
         { weapon = 'WEAPON_APPISTOL', components = { 0, 0, 1000, 4000, nil }, price = 10000 },
-        { weapon = 'WEAPON_ADVANCEDRIFLE', components = { 0, 6000, 1000, 4000, 8000, nil }, price = 50000 },
+        {
+            weapon = 'WEAPON_ADVANCEDRIFLE',
+            components = { 0, 6000, 1000, 4000, 8000, nil },
+            price = 50000,
+        },
         { weapon = 'WEAPON_PUMPSHOTGUN', components = { 2000, 6000, nil }, price = 70000 },
         { weapon = 'WEAPON_NIGHTSTICK', price = 0 },
         { weapon = 'WEAPON_STUNGUN', price = 500 },
         { weapon = 'WEAPON_FLASHLIGHT', price = 0 },
     },
-
     lieutenant = {
         { weapon = 'WEAPON_APPISTOL', components = { 0, 0, 1000, 4000, nil }, price = 10000 },
-        { weapon = 'WEAPON_ADVANCEDRIFLE', components = { 0, 6000, 1000, 4000, 8000, nil }, price = 50000 },
+        {
+            weapon = 'WEAPON_ADVANCEDRIFLE',
+            components = { 0, 6000, 1000, 4000, 8000, nil },
+            price = 50000,
+        },
         { weapon = 'WEAPON_PUMPSHOTGUN', components = { 2000, 6000, nil }, price = 70000 },
         { weapon = 'WEAPON_NIGHTSTICK', price = 0 },
         { weapon = 'WEAPON_STUNGUN', price = 500 },
         { weapon = 'WEAPON_FLASHLIGHT', price = 0 },
     },
-
     boss = {
         { weapon = 'WEAPON_APPISTOL', components = { 0, 0, 1000, 4000, nil }, price = 10000 },
-        { weapon = 'WEAPON_ADVANCEDRIFLE', components = { 0, 6000, 1000, 4000, 8000, nil }, price = 50000 },
+        {
+            weapon = 'WEAPON_ADVANCEDRIFLE',
+            components = { 0, 6000, 1000, 4000, 8000, nil },
+            price = 50000,
+        },
         { weapon = 'WEAPON_PUMPSHOTGUN', components = { 2000, 6000, nil }, price = 70000 },
         { weapon = 'WEAPON_NIGHTSTICK', price = 0 },
         { weapon = 'WEAPON_STUNGUN', price = 500 },
@@ -134,35 +144,26 @@ Config.AuthorizedWeapons = {
 Config.AuthorizedVehicles = {
     car = {
         recruit = {},
-
         officer = {
             { model = 'police3', price = 20000 },
         },
-
         sergeant = {
             { model = 'policet', price = 18500 },
             { model = 'policeb', price = 30500 },
         },
-
         lieutenant = {
             { model = 'riot', price = 70000 },
             { model = 'fbi2', price = 60000 },
         },
-
         boss = {},
     },
-
     helicopter = {
         recruit = {},
-
         officer = {},
-
         sergeant = {},
-
         lieutenant = {
             { model = 'polmav', props = { modLivery = 0 }, price = 200000 },
         },
-
         boss = {
             { model = 'polmav', props = { modLivery = 0 }, price = 100000 },
         },
@@ -171,20 +172,27 @@ Config.AuthorizedVehicles = {
 
 Config.CustomPeds = {
     shared = {
-        { label = TranslateCap('s_m_y_sheriff_01'), maleModel = 's_m_y_sheriff_01', femaleModel = 's_f_y_sheriff_01' },
-        { label = TranslateCap('s_m_y_cop_01'), maleModel = 's_m_y_cop_01', femaleModel = 's_f_y_cop_01' },
+        {
+            label = TranslateCap('s_m_y_sheriff_01'),
+            maleModel = 's_m_y_sheriff_01',
+            femaleModel = 's_f_y_sheriff_01',
+        },
+        {
+            label = TranslateCap('s_m_y_cop_01'),
+            maleModel = 's_m_y_cop_01',
+            femaleModel = 's_f_y_cop_01',
+        },
     },
-
     recruit = {},
-
     officer = {},
-
     sergeant = {},
-
     lieutenant = {},
-
     boss = {
-        { label = TranslateCap('s_m_y_swat_01'), maleModel = 's_m_y_swat_01', femaleModel = 's_m_y_swat_01' },
+        {
+            label = TranslateCap('s_m_y_swat_01'),
+            maleModel = 's_m_y_swat_01',
+            femaleModel = 's_m_y_swat_01',
+        },
     },
 }
 
@@ -230,7 +238,6 @@ Config.Uniforms = {
             ears_2 = 0,
         },
     },
-
     officer = {
         male = {
             tshirt_1 = 58,
@@ -271,7 +278,6 @@ Config.Uniforms = {
             ears_2 = 0,
         },
     },
-
     sergeant = {
         male = {
             tshirt_1 = 58,
@@ -312,7 +318,6 @@ Config.Uniforms = {
             ears_2 = 0,
         },
     },
-
     lieutenant = {
         male = {
             tshirt_1 = 58,
@@ -353,7 +358,6 @@ Config.Uniforms = {
             ears_2 = 0,
         },
     },
-
     boss = {
         male = {
             tshirt_1 = 58,
@@ -394,7 +398,6 @@ Config.Uniforms = {
             ears_2 = 0,
         },
     },
-
     bullet_wear = {
         male = {
             bproof_1 = 11,
@@ -405,7 +408,6 @@ Config.Uniforms = {
             bproof_2 = 1,
         },
     },
-
     gilet_wear = {
         male = {
             tshirt_1 = 59,

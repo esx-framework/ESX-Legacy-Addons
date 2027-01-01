@@ -17,7 +17,6 @@ local getValidCount = xLib.validation.count
 
 local function isPoliceOnDuty(xPlayer)
     local job = xPlayer and xPlayer.getJob()
-
     return job and job.name == 'police' and job.onDuty ~= false
 end
 
@@ -28,23 +27,12 @@ local function notifyOffDuty(xPlayer)
         return false
     end
 
-    xPlayer.showNotification(TranslateCap('off_duty'))
+    xPlayer.showNotification(TranslateCap('off_duty'), 'error', nil, TranslateCap('notification_title'), nil)
     return true
-end
-
-local function generateJobVehiclePlate()
-    return xLib.vehiclePlate.generateUnique({
-        prefix = 'POL',
-        letters = 2,
-        numbers = 3,
-    }, function(plate)
-        return MySQL.scalar.await('SELECT plate FROM owned_vehicles WHERE plate = ?', { plate }) ~= nil
-    end)
 end
 
 local function isNearPlayer(source, target, distance)
     local nearby = xLib.player.isNearPlayer(source, target, distance)
-
     return nearby
 end
 
@@ -114,43 +102,6 @@ local function isNearImpoundVehicle(source, plate)
     return false
 end
 
-local function isNearPoliceVehicleShop(source, type)
-    local ped = GetPlayerPed(source)
-
-    if not ped or ped == 0 then
-        return false
-    end
-
-    local coords = GetEntityCoords(ped)
-    local shopKey = type == 'helicopter' and 'Helicopters' or 'Vehicles'
-
-    for _, station in pairs(Config.PoliceStations) do
-        for i = 1, #(station[shopKey] or {}) do
-            local shopCoords = station[shopKey][i].InsideShop or station[shopKey][i].Spawner
-
-            if shopCoords and #(coords - vector3(shopCoords.x, shopCoords.y, shopCoords.z)) <= 35.0 then
-                return true
-            end
-        end
-    end
-
-    return false
-end
-
-local function getAuthorizedVehicle(vehicleHash, jobGrade, type)
-    local vehicles = Config.AuthorizedVehicles[type]?[jobGrade] or {}
-
-    for i = 1, #vehicles do
-        local vehicle = vehicles[i]
-
-        if GetHashKey(vehicle.model) == vehicleHash then
-            return vehicle
-        end
-    end
-
-    return nil
-end
-
 RegisterNetEvent('esx_policejob:impoundOwnedVehicle')
 
 AddEventHandler('esx_policejob:impoundOwnedVehicle', function(plate)
@@ -186,7 +137,7 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
 
     if not isPoliceOnDuty(sourceXPlayer) or not targetXPlayer or not isNearPlayer(source, target, 5.0) or not cuffedPlayers[tonumber(target)] then
         if not notifyOffDuty(sourceXPlayer) then
-            print(('[^3WARNING^7] Player ^5%s^7 Attempted To Exploit The Confuscation System!'):format(source))
+            print((('[^3WARNING^7] Player ^5%s^7 Attempted To Exploit The ' .. 'Confuscation ' .. 'System!')):format(source))
         end
 
         return
@@ -198,7 +149,7 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
     amount = itemType == 'item_weapon' and ESX.Math.Round(tonumber(amount) or 0) or getValidCount(amount)
 
     if amount == nil or amount < 0 then
-        return sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+        return sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
     end
 
     if itemType == 'item_standard' then
@@ -211,13 +162,13 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             if sourceXPlayer.canCarryItem(itemName, amount) then
                 targetXPlayer.removeInventoryItem(itemName, amount)
                 sourceXPlayer.addInventoryItem(itemName, amount)
-                sourceXPlayer.showNotification(TranslateCap('you_confiscated', amount, sourceItem.label, targetXPlayerName))
-                targetXPlayer.showNotification(TranslateCap('got_confiscated', amount, sourceItem.label, sourceXPlayerName))
+                sourceXPlayer.showNotification(TranslateCap('you_confiscated', amount, sourceItem.label, targetXPlayerName), nil, nil, nil, nil)
+                targetXPlayer.showNotification(TranslateCap('got_confiscated', amount, sourceItem.label, sourceXPlayerName), nil, nil, nil, nil)
             else
-                sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+                sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     elseif itemType == 'item_account' then
         local targetAccount = targetXPlayer.getAccount(itemName)
@@ -227,10 +178,10 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             targetXPlayer.removeAccountMoney(itemName, amount, 'Confiscated')
             sourceXPlayer.addAccountMoney(itemName, amount, 'Confiscated')
 
-            sourceXPlayer.showNotification(TranslateCap('you_confiscated_account', amount, itemName, targetXPlayerName))
-            targetXPlayer.showNotification(TranslateCap('got_confiscated_account', amount, itemName, sourceXPlayerName))
+            sourceXPlayer.showNotification(TranslateCap('you_confiscated_account', amount, itemName, targetXPlayerName), nil, nil, nil, nil)
+            targetXPlayer.showNotification(TranslateCap('got_confiscated_account', amount, itemName, sourceXPlayerName), nil, nil, nil, nil)
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     elseif itemType == 'item_weapon' then
         if amount == nil then
@@ -242,10 +193,10 @@ AddEventHandler('esx_policejob:confiscatePlayerItem', function(target, itemType,
             targetXPlayer.removeWeapon(itemName)
             sourceXPlayer.addWeapon(itemName, amount)
 
-            sourceXPlayer.showNotification(TranslateCap('you_confiscated_weapon', ESX.GetWeaponLabel(itemName), targetXPlayerName, amount))
-            targetXPlayer.showNotification(TranslateCap('got_confiscated_weapon', ESX.GetWeaponLabel(itemName), amount, sourceXPlayerName))
+            sourceXPlayer.showNotification(TranslateCap('you_confiscated_weapon', ESX.GetWeaponLabel(itemName), targetXPlayerName, amount), nil, nil, nil, nil)
+            targetXPlayer.showNotification(TranslateCap('got_confiscated_weapon', ESX.GetWeaponLabel(itemName), amount, sourceXPlayerName), nil, nil, nil, nil)
         else
-            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'))
+            sourceXPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end
 end)
@@ -340,12 +291,12 @@ AddEventHandler('esx_policejob:getStockItem', function(itemName, count)
             if xPlayer.canCarryItem(itemName, count) then
                 inventory.removeItem(itemName, count)
                 xPlayer.addInventoryItem(itemName, count)
-                xPlayer.showNotification(TranslateCap('have_withdrawn', count, inventoryItem.name))
+                xPlayer.showNotification(TranslateCap('have_withdrawn', count, inventoryItem.name), 'error', nil, TranslateCap('notification_title'), nil)
             else
-                xPlayer.showNotification(TranslateCap('quantity_invalid'))
+                xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
             end
         else
-            xPlayer.showNotification(TranslateCap('quantity_invalid'))
+            xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -374,9 +325,9 @@ AddEventHandler('esx_policejob:putStockItems', function(itemName, count)
         if sourceItem.count >= count and count > 0 then
             xPlayer.removeInventoryItem(itemName, count)
             inventory.addItem(itemName, count)
-            xPlayer.showNotification(TranslateCap('have_deposited', count, inventoryItem.name))
+            xPlayer.showNotification(TranslateCap('have_deposited', count, inventoryItem.name), 'error', nil, TranslateCap('notification_title'), nil)
         else
-            xPlayer.showNotification(TranslateCap('quantity_invalid'))
+            xPlayer.showNotification(TranslateCap('quantity_invalid'), 'error', nil, TranslateCap('notification_title'), nil)
         end
     end)
 end)
@@ -392,7 +343,7 @@ xLib.callback.registerCompat('esx_policejob:getOtherPlayerData', function(source
     local job = xPlayer.getJob()
 
     if notify then
-        xPlayer.showNotification(TranslateCap('being_searched'))
+        xPlayer.showNotification(TranslateCap('being_searched'), 'info', nil, TranslateCap('notification_title'), nil)
     end
 
     local data = {
@@ -459,17 +410,13 @@ xLib.callback.registerCompat('esx_policejob:getVehicleInfos', function(source, c
     }
 
     if Config.EnableESXIdentity then
-        MySQL.single(
-            'SELECT users.firstname, users.lastname FROM owned_vehicles JOIN users ON owned_vehicles.owner = users.identifier WHERE plate = ?',
-            { plate },
-            function(result)
-                if result then
-                    retrivedInfo.owner = ('%s %s'):format(result.firstname, result.lastname)
-                end
-
-                cb(retrivedInfo)
+        MySQL.single(('SELECT users.firstname, users.lastname FROM owned_vehicles ' .. 'JOIN users ON owned_vehicles.owner = users.identifier WHERE ' .. 'plate = ' .. '?'), { plate }, function(result)
+            if result then
+                retrivedInfo.owner = ('%s %s'):format(result.firstname, result.lastname)
             end
-        )
+
+            cb(retrivedInfo)
+        end)
     else
         MySQL.scalar('SELECT owner FROM owned_vehicles WHERE plate = ?', { plate }, function(owner)
             if owner then
@@ -547,7 +494,6 @@ xLib.callback.registerCompat('esx_policejob:removeArmoryWeapon', function(source
 
     TriggerEvent('esx_datastore:getSharedDataStore', 'society_police', function(store)
         local weapons = store.get('weapons') or {}
-
         local foundWeapon = false
 
         for i = 1, #weapons, 1 do
@@ -568,7 +514,7 @@ xLib.callback.registerCompat('esx_policejob:removeArmoryWeapon', function(source
     end)
 end)
 
-xLib.callback.registerCompat('esx_policejob:buyWeapon', function(source, cb, weaponName, type, componentNum)
+xLib.callback.registerCompat('esx_policejob:buyWeapon', function(source, cb, weaponName, type, componentNum, account)
     local xPlayer = ESX.Player(source)
 
     if not isPoliceOnDuty(xPlayer) or not isNearPoliceArmory(source) then
@@ -600,11 +546,7 @@ xLib.callback.registerCompat('esx_policejob:buyWeapon', function(source, cb, wea
                 return cb(false)
             end
 
-            if xPlayer.getMoney() >= price then
-                if price > 0 then
-                    xPlayer.removeMoney(price, 'Weapon Bought')
-                end
-
+            if PaymentGateway.Charge(xPlayer, account, price, 'Weapon Bought') then
                 xPlayer.addWeapon(weaponName, 100)
 
                 cb(true)
@@ -612,18 +554,14 @@ xLib.callback.registerCompat('esx_policejob:buyWeapon', function(source, cb, wea
                 cb(false)
             end
 
-        -- Weapon Component
+            -- Weapon Component
         elseif type == 2 then
             local price = selectedWeapon.components and tonumber(selectedWeapon.components[componentNum])
             local weaponNum, weapon = ESX.GetWeapon(weaponName)
             local component = weapon and weapon.components and weapon.components[componentNum]
 
             if component and price and price >= 0 then
-                if xPlayer.getMoney() >= price then
-                    if price > 0 then
-                        xPlayer.removeMoney(price, 'Weapon Component Bought')
-                    end
-
+                if PaymentGateway.Charge(xPlayer, account, price, 'Weapon Component Bought') then
                     xPlayer.addWeaponComponent(weaponName, component.name)
 
                     cb(true)
@@ -631,88 +569,10 @@ xLib.callback.registerCompat('esx_policejob:buyWeapon', function(source, cb, wea
                     cb(false)
                 end
             else
-                print(('[^3WARNING^7] Player ^5%s^7 Attempted To Buy Invalid Weapon Component - ^5%s^7!'):format(source, componentNum))
+                print((('[^3WARNING^7] Player ^5%s^7 Attempted To Buy ' .. 'Invalid Weapon Component - ' .. '^5%s^7!')):format(source, componentNum))
                 cb(false)
             end
         end
-    end
-end)
-
-xLib.callback.registerCompat('esx_policejob:buyJobVehicle', function(source, cb, vehicleProps, type)
-    local xPlayer = ESX.Player(source)
-    local job = xPlayer and xPlayer.getJob()
-    local model = _G.type(vehicleProps) == 'table' and tonumber(vehicleProps.model)
-    local authorizedVehicle = job and model and getAuthorizedVehicle(model, job.grade_name, type)
-    local price = authorizedVehicle and tonumber(authorizedVehicle.price) or 0
-
-    -- vehicle model not found
-    if not isPoliceOnDuty(xPlayer) or price == 0 or not isNearPoliceVehicleShop(source, type) then
-        if not notifyOffDuty(xPlayer) then
-            print(('[^3WARNING^7] Player ^5%s^7 Attempted To Buy Invalid Vehicle - ^5%s^7!'):format(source, tostring(model)))
-        end
-
-        return cb(false)
-    end
-
-    if xPlayer.getMoney() < price then
-        return cb(false)
-    end
-
-    local plate = generateJobVehiclePlate()
-
-    if not plate then
-        return cb(false)
-    end
-
-    local storedProps = { model = model, plate = plate }
-
-    if _G.type(authorizedVehicle.props) == 'table' then
-        for key, value in pairs(authorizedVehicle.props) do
-            storedProps[key] = value
-        end
-    end
-
-    xPlayer.removeMoney(price, 'Job Vehicle Bought')
-
-    MySQL.insert(
-        'INSERT INTO owned_vehicles (owner, vehicle, plate, type, job, `stored`) VALUES (?, ?, ?, ?, ?, ?)',
-        { xPlayer.getIdentifier(), json.encode(storedProps), plate, type, job.name, true },
-        function(insertId)
-            if not insertId then
-                xPlayer.addMoney(price, 'Job Vehicle Refund')
-                return cb(false)
-            end
-
-            cb(true)
-        end
-    )
-end)
-
-xLib.callback.registerCompat('esx_policejob:storeNearbyVehicle', function(source, cb, plates)
-    local xPlayer = ESX.Player(source)
-
-    if not isPoliceOnDuty(xPlayer) or type(plates) ~= 'table' or #plates == 0 then
-        return cb(false)
-    end
-
-    local job = xPlayer.getJob()
-    local identifier = xPlayer.getIdentifier()
-    local plate = MySQL.scalar.await('SELECT plate FROM owned_vehicles WHERE owner = ? AND plate IN (?) AND job = ?', { identifier, plates, job.name })
-
-    if plate then
-        MySQL.update(
-            'UPDATE owned_vehicles SET `stored` = true WHERE owner = ? AND plate = ? AND job = ?',
-            { identifier, plate, job.name },
-            function(rowsChanged)
-                if rowsChanged == 0 then
-                    cb(false)
-                else
-                    cb(plate)
-                end
-            end
-        )
-    else
-        cb(false)
     end
 end)
 

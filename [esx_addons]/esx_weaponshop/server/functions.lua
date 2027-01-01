@@ -5,61 +5,63 @@
 ---@param source number Player source
 ---@return table|nil xPlayer ESX player object or nil
 function ValidatePlayer(source)
-	local xPlayer = ESX.Player(source)
-	if not xPlayer then
-		return nil
-	end
-	return xPlayer
+    local xPlayer = ESX.Player(source)
+
+    if not xPlayer then
+        return nil
+    end
+    return xPlayer
 end
 
 ---Normalizes money values to positive finite integers
 ---@param amount any
 ---@return number|nil amount
 function NormalizeMoneyAmount(amount)
-	local value = tonumber(amount)
+    local value = tonumber(amount)
 
-	if not value or value ~= value or value == math.huge or value == -math.huge or value <= 0 then
-		return nil
-	end
+    if not value or value ~= value or value == math.huge or value == -math.huge or value <= 0 then
+        return nil
+    end
 
-	local integerValue = math.floor(value)
-	if integerValue ~= value or integerValue <= 0 then
-		return nil
-	end
+    local integerValue = math.floor(value)
 
-	return integerValue
+    if integerValue ~= value or integerValue <= 0 then
+        return nil
+    end
+
+    return integerValue
 end
 
 local function GetCashBalance(xPlayer)
-	if not xPlayer or type(xPlayer.getMoney) ~= 'function' then
-		return nil
-	end
+    if not xPlayer or type(xPlayer.getMoney) ~= 'function' then
+        return nil
+    end
 
-	local ok, money = pcall(function()
-		return xPlayer.getMoney()
-	end)
+    local ok, money = pcall(function()
+        return xPlayer.getMoney()
+    end)
 
-	return ok and tonumber(money) or nil
+    return ok and tonumber(money) or nil
 end
 
 local function GetAccountBalance(xPlayer, accountName)
-	if not xPlayer or type(xPlayer.getAccount) ~= 'function' then
-		return nil
-	end
+    if not xPlayer or type(xPlayer.getAccount) ~= 'function' then
+        return nil
+    end
 
-	local ok, account = pcall(function()
-		return xPlayer.getAccount(accountName)
-	end)
+    local ok, account = pcall(function()
+        return xPlayer.getAccount(accountName)
+    end)
 
-	return ok and account and tonumber(account.money) or nil
+    return ok and account and tonumber(account.money) or nil
 end
 
 local function GetPaymentBalance(xPlayer, isBlackMarket)
-	if isBlackMarket then
-		return GetAccountBalance(xPlayer, 'black_money')
-	end
+    if isBlackMarket then
+        return GetAccountBalance(xPlayer, 'black_money')
+    end
 
-	return GetCashBalance(xPlayer)
+    return GetCashBalance(xPlayer)
 end
 
 ---Checks if player has required funds for the purchase
@@ -67,89 +69,47 @@ end
 ---@param isBlackMarket boolean
 ---@param price number
 ---@return boolean
-function CanPayForWeapon(xPlayer, isBlackMarket, price)
-	price = NormalizeMoneyAmount(price)
-	if not price then
-		return false
-	end
+local function paymentAccount(isBlackMarket, account)
+    if isBlackMarket then
+        return account == 'black_money' and account or nil
+    end
 
-	if isBlackMarket then
-		local balance = GetPaymentBalance(xPlayer, true) or 0
-		if balance < price then
-			xPlayer.showNotification(TranslateCap('not_enough_black'))
-			return false
-		end
-
-		return true
-	end
-
-	if (GetPaymentBalance(xPlayer, false) or 0) < price then
-		xPlayer.showNotification(TranslateCap('not_enough'))
-		return false
-	end
-
-	return true
+    if account == 'money' or account == 'bank' then
+        return account
+    end
 end
 
----Deducts purchase amount from the corresponding account
----@param xPlayer table ESX player object
----@param isBlackMarket boolean
----@param price number
----@param reason string|nil
----@return boolean
-function TakeWeaponPayment(xPlayer, isBlackMarket, price, reason)
-	price = NormalizeMoneyAmount(price)
-	if not price then
-		return false
-	end
+function CanPayForWeapon(xPlayer, isBlackMarket, price, account)
+    local selected = paymentAccount(isBlackMarket, account)
+    local amount = NormalizeMoneyAmount(price)
+    local balance = selected and xPlayer.getAccount(selected)
 
-	local beforeBalance = GetPaymentBalance(xPlayer, isBlackMarket)
-	if not beforeBalance or beforeBalance < price then
-		return false
-	end
+    if not amount or not balance or balance.money < amount then
+        xPlayer.showNotification(TranslateCap(isBlackMarket and 'not_enough_black' or 'not_enough'), 'error', nil, TranslateCap('notification_title'), nil)
+        return false
+    end
 
-	if isBlackMarket then
-		local removed = pcall(function()
-			xPlayer.removeAccountMoney('black_money', price, reason or 'Black Weapons Deal')
-		end)
-
-		if not removed then
-			return false
-		end
-	elseif type(xPlayer.removeMoney) == 'function' then
-		local removed = pcall(function()
-			xPlayer.removeMoney(price, reason or 'Weapons Deal')
-		end)
-
-		if not removed then
-			return false
-		end
-	else
-		return false
-	end
-
-	local afterBalance = GetPaymentBalance(xPlayer, isBlackMarket)
-	return afterBalance ~= nil and afterBalance <= beforeBalance - price
+    return true
 end
 
----Refunds a failed weapon purchase
----@param xPlayer table ESX player object
----@param isBlackMarket boolean
----@param price number
----@param reason string|nil
-function RefundWeaponPayment(xPlayer, isBlackMarket, price, reason)
-	price = NormalizeMoneyAmount(price)
-	if not price then
-		return
-	end
+function TakeWeaponPayment(xPlayer, isBlackMarket, price, reason, account)
+    local selected = paymentAccount(isBlackMarket, account)
+    local amount = NormalizeMoneyAmount(price)
 
-	if isBlackMarket then
-		pcall(function()
-			xPlayer.addAccountMoney('black_money', price, reason or 'Black Weapons Deal Refund')
-		end)
-	else
-		pcall(function()
-			xPlayer.addMoney(price, reason or 'Weapons Deal Refund')
-		end)
-	end
+    if not selected or not amount then
+        return false
+    end
+
+    return xPlayer.chargeAccount(selected, amount, reason or 'Weapons Deal') == true
+end
+
+function RefundWeaponPayment(xPlayer, isBlackMarket, price, reason, account)
+    local selected = paymentAccount(isBlackMarket, account)
+    local amount = NormalizeMoneyAmount(price)
+
+    if selected and amount then
+        return PaymentGateway.Refund(xPlayer, selected, amount, reason or 'Weapons Deal Refund')
+    end
+
+    return false
 end

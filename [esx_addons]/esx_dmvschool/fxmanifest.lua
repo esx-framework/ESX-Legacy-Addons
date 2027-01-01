@@ -8,11 +8,12 @@ game 'gta5'
 author 'ESX-Framework'
 description 'A DMV School for players to get their drivers license'
 version '1.0'
-legacyversion '1.16.3'
+legacyversion '1.17.0'
 
 lua54 'yes'
 
 shared_script '@es_extended/imports.lua'
+shared_script '@esx_paymentgateway/imports.lua'
 
 shared_script '@esx_lib/imports.lua'
 server_scripts {
@@ -45,5 +46,6 @@ files {
 dependencies {
     'esx_lib',
     'es_extended',
+    'esx_paymentgateway',
     'esx_license',
 }

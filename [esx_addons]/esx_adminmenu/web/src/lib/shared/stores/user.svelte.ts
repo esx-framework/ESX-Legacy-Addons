@@ -106,7 +106,9 @@ export const dummyVehicleConfig: VehicleSpawnerConfig = {
 
 export class UIState {
 	visible = $state(!isChromium());
-	mode = $state<"dashboard" | "menu">("dashboard");
+	mode = $state<"dashboard" | "menu" | "report">("dashboard");
+	canManageReports = $state(false);
+	reportSettings = $state({ minMessageLength: 10, maxMessageLength: 1000 });
 	adminMenuStates = $state<Record<string, boolean>>({});
 	adminMenuBadges = $state<Record<string, string>>({});
 	spectating = $state(false);
@@ -143,6 +145,12 @@ export class UIState {
 		this.visible = true;
 		this.mode = "menu";
 		this.spectating = false;
+	}
+
+	openReportForm(settings: { minMessageLength: number; maxMessageLength: number }) {
+		this.reportSettings = settings;
+		this.mode = "report";
+		this.visible = true;
 	}
 
 	setAdminMenuState(action: string, active: boolean) {

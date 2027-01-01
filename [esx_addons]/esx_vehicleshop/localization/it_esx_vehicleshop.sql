@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Copyright (C) 2022-2026 ESX Framework
 
+SET NAMES utf8mb4;
+
 INSERT INTO `addon_account` (name, label, shared) VALUES
 	('society_cardealer','Concessionario',1)
 ;
@@ -337,4 +339,8 @@ INSERT INTO `vehicles` (name, model, price, category) VALUES
 	('Revolter', 'revolter', 1610000, 'sports'),
 	('Sentinel3', 'sentinel3', 650000, 'sports'),
 	('Hustler', 'hustler', 625000, 'muscle')
+;
+
+INSERT IGNORE INTO `licenses` (`type`, `label`) VALUES
+    ('boat', 'Patente Nautica')
 ;

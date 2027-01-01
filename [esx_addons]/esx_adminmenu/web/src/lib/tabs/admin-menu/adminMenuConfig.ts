@@ -92,7 +92,7 @@ function customizationPayload(values: AdminMenuValues) {
 	return values.customizationPayload();
 }
 
-export function createAdminMenuPages(config: VehicleSpawnerConfig): Record<string, AdminMenuPage> {
+export function createAdminMenuPages(config: VehicleSpawnerConfig, canManageReports = false): Record<string, AdminMenuPage> {
 	const colorOptions = config.colorPresets.map((preset) => ({ value: preset.id, label: preset.label }));
 	const neonOptions = config.neonPresets.map((preset) => ({ value: preset.id, label: preset.label }));
 	const tintOptions = config.windowTints.map((tint) => ({ value: tint.id, label: tint.label }));
@@ -157,6 +157,7 @@ export function createAdminMenuPages(config: VehicleSpawnerConfig): Record<strin
 			categoryId: "utility",
 			items: [
 				item.action("copyCoords", "copy_coords", "adminMenu:copyCoords"),
+				...(canManageReports ? [item.action("reports", "reports_title", "openReportsDashboard")] : []),
 			],
 		},
 		spawn: {

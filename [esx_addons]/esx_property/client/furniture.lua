@@ -18,6 +18,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ]]
+
 if Config.Furniture.Enabled then
     SpawnedFurniture = {}
 
@@ -170,7 +171,6 @@ if Config.Furniture.Enabled then
 
         function GetCameraDirection()
             local rotation = GetGameplayCamRot() * (math.pi / 180)
-
             return vector3(-math.sin(rotation.z), math.cos(rotation.z), math.sin(rotation.x))
         end
 
@@ -277,29 +277,38 @@ if Config.Furniture.Enabled then
                             { title = TranslateCap('no'), icon = 'fas fa-minus' },
                         }, function(menu, element)
                             if element.value and element.value == 'buy' then
-                                xLib.callback('esx_property:buyFurniture', false, function(response)
-                                    if response then
-                                        DeleteEntity(CurrentlyEditing)
-                                        ESX.ShowNotification(TranslateCap('bought_furni', Config.FurnitureCatagories[PropCatagory][PropIndex].title), 'success')
-                                        ESX.CloseContext()
-                                    else
-                                        ESX.ShowNotification(TranslateCap('cannot_buy'), 'error')
-                                    end
-                                end, CurrentId, PropName, PropIndex, PropCatagory, vector3(
-                                    CurrentPos.x,
-                                    CurrentPos.y,
-                                    CurrentPos.z
-                                ), CurrentHeading)
+                                PaymentGateway.Pay(
+                                    {
+                                        amount = Config.FurnitureCatagories[PropCatagory][PropIndex].price,
+                                        title = Config.FurnitureCatagories[PropCatagory][PropIndex].title,
+                                    },
+                                    'esx_property:buyFurniture',
+                                    function(response, paymentFailure)
+                                        if response then
+                                            DeleteEntity(CurrentlyEditing)
+                                            ESX.ShowNotification(TranslateCap('bought_furni', Config.FurnitureCatagories[PropCatagory][PropIndex].title), 'success', nil, TranslateCap('notification_title'), nil)
+                                            ESX.CloseContext()
+                                        else
+                                            ESX.ShowNotification(TranslateCap('cannot_buy'), 'error', nil, TranslateCap('notification_title'), nil)
+                                        end
+                                    end,
+                                    CurrentId,
+                                    PropName,
+                                    PropIndex,
+                                    PropCatagory,
+                                    vector3(CurrentPos.x, CurrentPos.y, CurrentPos.z),
+                                    CurrentHeading
+                                )
                             end
                         end)
                     else
                         xLib.callback('esx_property:editFurniture', false, function(response)
                             if response then
                                 DeleteEntity(CurrentlyEditing)
-                                ESX.ShowNotification(TranslateCap('edited_furni', PropName), 'success')
+                                ESX.ShowNotification(TranslateCap('edited_furni', PropName), 'success', nil, TranslateCap('notification_title'), nil)
                                 ESX.CloseContext()
                             else
-                                ESX.ShowNotification(TranslateCap('cannot_edit'), 'error')
+                                ESX.ShowNotification(TranslateCap('cannot_edit'), 'error', nil, TranslateCap('notification_title'), nil)
                             end
                         end, CurrentId, PropIndex, vector3(CurrentPos.x, CurrentPos.y, CurrentPos.z), CurrentHeading)
                     end
@@ -376,10 +385,10 @@ if Config.Furniture.Enabled then
             if element.value == 'delete' then
                 xLib.callback('esx_property:deleteFurniture', false, function(response)
                     if response then
-                        ESX.ShowNotification(TranslateCap('delete_confirm', Funiture.title), 'success')
+                        ESX.ShowNotification(TranslateCap('delete_confirm', Funiture.title), 'success', nil, TranslateCap('notification_title'), nil)
                         FurnitureEditSelect(propertyId)
                     else
-                        ESX.ShowNotification(TranslateCap('delete_error', Funiture.title), 'error')
+                        ESX.ShowNotification(TranslateCap('delete_error', Funiture.title), 'error', nil, TranslateCap('notification_title'), nil)
                     end
                 end, propertyId, furniture)
             end
@@ -438,8 +447,7 @@ if Config.Furniture.Enabled then
         }
 
         if #SpawnedFurniture > 0 then
-            Options[#Options + 1] =
-                { title = TranslateCap('menu_reset'), description = TranslateCap('menu_reset_desc'), icon = 'fas fa-trash', value = 'reset' }
+            Options[#Options + 1] = { title = TranslateCap('menu_reset'), description = TranslateCap('menu_reset_desc'), icon = 'fas fa-trash', value = 'reset' }
             Options[#Options + 1] = { title = TranslateCap('menu_edit'), description = TranslateCap('menu_edit_desc'), icon = 'fas fa-archive', value = 'edit' }
         end
 
@@ -452,9 +460,9 @@ if Config.Furniture.Enabled then
                 elseif element.value == 'reset' then
                     xLib.callback('esx_property:RemoveAllfurniture', false, function(Removed)
                         if Removed then
-                            ESX.ShowNotification(TranslateCap('furni_reset_success'), 'success')
+                            ESX.ShowNotification(TranslateCap('furni_reset_success'), 'success', nil, TranslateCap('notification_title'), nil)
                         else
-                            ESX.ShowNotification(TranslateCap('furni_reset_error'), 'error')
+                            ESX.ShowNotification(TranslateCap('furni_reset_error'), 'error', nil, TranslateCap('notification_title'), nil)
                         end
                     end, PropertyId)
                 end
@@ -477,7 +485,7 @@ if Config.Furniture.Enabled then
                             FurnitureStores(CurrentId)
                         end
                     else
-                        ESX.ShowNotification(TranslateCap('furni_command_permission'), 5000, 'error')
+                        ESX.ShowNotification(TranslateCap('furni_command_permission'), 'error', 5000, TranslateCap('notification_title'), nil)
                     end
                 end, CurrentId)
             else

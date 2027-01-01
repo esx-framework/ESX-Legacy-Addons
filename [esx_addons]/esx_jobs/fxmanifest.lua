@@ -9,11 +9,12 @@ author 'ESX-Framework'
 description 'Provides basic Jobs For Players to RP as.'
 lua54 'yes'
 version '1.0'
-legacyversion '1.16.3'
+legacyversion '1.17.0'
 
 shared_scripts {
     '@esx_lib/imports.lua',
     '@es_extended/imports.lua',
+    '@esx_paymentgateway/imports.lua',
     '@es_extended/locale.lua',
     'locales/*.lua',
     'config.lua',
@@ -32,5 +33,6 @@ client_scripts {
 dependencies {
     'esx_lib',
     'es_extended',
+    'esx_paymentgateway',
     '/onesync',
 }
