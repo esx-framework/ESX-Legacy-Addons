@@ -12,6 +12,7 @@
 	import Notifications from "./lib/shared/components/Notifications.svelte";
 	import ClipboardDialog from "./lib/shared/components/ClipboardDialog.svelte";
 	import AdminMenu from "./lib/tabs/admin-menu/AdminMenu.svelte";
+	import ReportForm from "./lib/tabs/reports/ReportForm.svelte";
 	import { fetchNui } from "./lib/shared/nui/fetchNUI";
 	import { currentPage } from "./lib/shared/stores/navigation.svelte";
 	import type { NuiSuccess } from "./lib/shared/nui/admin";
@@ -60,6 +61,8 @@
 	</div>
 {:else if uiState.visible && uiState.mode === "menu"}
 	<AdminMenu />
+{:else if uiState.visible && uiState.mode === "report"}
+	<ReportForm onClose={handleEscape} />
 {/if}
 <Notifications />
 <ClipboardDialog />

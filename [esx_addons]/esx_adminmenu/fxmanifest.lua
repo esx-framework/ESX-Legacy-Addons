@@ -23,6 +23,7 @@ client_scripts {
     'client/helpers.lua',
     'client/actions.lua',
     'client/nui.lua',
+    'client/reports.lua',
     'client/init.lua',
 }
 
@@ -33,6 +34,7 @@ server_scripts {
     -- Before actions.lua: the action dispatchers record through Logs.
     'server/logs.lua',
     'server/database.lua',
+    'server/reports.lua',
     'server/actions.lua',
     'server/commands.lua',
     'server/events.lua',

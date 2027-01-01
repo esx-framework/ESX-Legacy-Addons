@@ -17,7 +17,13 @@
     import DashboardHome from "../../tabs/dashboard/DashboardHome.svelte";
     import ServerManagement from "../../tabs/server/ServerManagement.svelte";
     import AdminLogs from "../../tabs/admin-logs/AdminLogs.svelte";
+    import Reports from "../../tabs/reports/Reports.svelte";
+
     $effect(() => {
+        if (currentPage.value === "reports" && !uiState.canManageReports) {
+            currentPage.set("dashboard_home");
+        }
+
         if (currentPage.value !== playerDetails.page || !uiState.visible) {
             playerDetails.player = null;
         }
@@ -55,6 +61,8 @@
             <RecentPlayers />
         {:else if currentPage.value === "srv_management"}
             <ServerManagement />
+        {:else if currentPage.value === "reports" && uiState.canManageReports}
+            <Reports />
         {:else if currentPage.value === "admin_logs"}
             <AdminLogs />
         {:else}

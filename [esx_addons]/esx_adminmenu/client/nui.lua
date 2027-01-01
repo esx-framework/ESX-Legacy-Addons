@@ -51,7 +51,7 @@ local function applyAdminFocus(mode)
     AdminOpen = true
     AdminMode = mode
 
-    if mode == 'dashboard' then
+    if mode == 'dashboard' or mode == 'report' then
         xLib.nui.focus(true, true, false)
         return
     end
@@ -80,7 +80,7 @@ local function refreshInitData()
     end
 end
 
-local function openDashboard(cb)
+local function openDashboard(cb, page)
     xLib.callback('esx-adminmenu:server:openDashboard', false, function(res)
         if not res or not res.success then
             local err = getCallbackError(res, 'You do not have permission to open the admin dashboard.')
@@ -93,12 +93,24 @@ local function openDashboard(cb)
             return
         end
 
+        if page == 'reports' and res.canManageReports ~= true then
+            local err = (Locales[Config.Locale] or Locales.en or {}).reports_permission or Locales.en.reports_permission
+
+            if cb then
+                cb({ success = false, err = err })
+            end
+
+            return
+        end
+
         refreshInitData()
         ToggleNUIFocus(true, 'dashboard')
         xLib.nui.send({
             action = 'openAdminDashboard',
             data = {
                 players = res.players or {},
+                canManageReports = res.canManageReports == true,
+                selectedPage = page,
                 serverData = res.serverData,
                 impounds = res.impounds,
             },
@@ -128,6 +140,7 @@ local function openAdminMenu(cb)
         xLib.nui.send({
             action = 'openAdminMenu',
             data = {
+                canManageReports = res.canManageReports == true,
                 serverData = res.serverData,
                 impounds = res.impounds,
             },
@@ -140,7 +153,7 @@ local function openAdminMenu(cb)
 end
 
 local function pushServerData()
-    if not AdminOpen then
+    if not AdminOpen or AdminMode == 'report' then
         return
     end
 
@@ -228,6 +241,12 @@ RegisterKeyMapping('admindashboard', 'Open Admin Dashboard', 'keyboard', Config.
 
 xLib.nui.register('openDashboard', function(data, cb)
     openDashboard(cb)
+    return xLib.nui.defer
+end)
+
+xLib.nui.register('openReportsDashboard', function(data, cb)
+    openDashboard(cb, 'reports')
+
     return xLib.nui.defer
 end)
 

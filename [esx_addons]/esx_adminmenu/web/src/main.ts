@@ -8,6 +8,7 @@ import './app.css';
 import App from './App.svelte';
 import "./lib/shared/nui/handlers";
 import { isChromium } from './lib/shared/util/util';
+import { fetchNui } from './lib/shared/nui/fetchNUI';
 import testBackground from './assets/testbg.png';
 
 const root = document.getElementById('app');
@@ -22,5 +23,9 @@ if (!isChromium() && root) {
 const app = mount(App, {
   target: document.getElementById('app')!,
 })
+
+if (isChromium()) {
+  void fetchNui('reports:ready');
+}
 
 export default app

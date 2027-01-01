@@ -10,6 +10,7 @@ Helpers.registerCallback('esx-adminmenu:server:getInitData', function(source)
     local vehicleConfig = Config.VehicleSpawner or {}
     return {
         serverData = Helpers.getServerData(),
+        canManageReports = Config.Reports.Enabled and Helpers.hasFeaturePermission(source, 'reportManagement'),
         impounds = impounds,
         vehicleConfig = {
             defaultModel = vehicleConfig.DefaultModel or 'sultan',
@@ -71,6 +72,7 @@ Helpers.registerCallback('esx-adminmenu:server:canOpen', function(source)
 
     return {
         success = true,
+        canManageReports = Config.Reports.Enabled and Helpers.hasFeaturePermission(source, 'reportManagement'),
         serverData = Helpers.getServerData(),
         impounds = Helpers.getImpounds(),
     }
@@ -111,6 +113,7 @@ Helpers.registerCallback('esx-adminmenu:server:openDashboard', function(source)
     return {
         success = true,
         players = Helpers.getPlayerList(source) or {},
+        canManageReports = Config.Reports.Enabled and Helpers.hasFeaturePermission(source, 'reportManagement'),
         serverData = Helpers.getServerData(),
         impounds = Helpers.getImpounds(),
     }

@@ -122,6 +122,26 @@ Config.FeaturePermissions = {
     logViewer = {
         admin = true,
     },
+    reportManagement = {
+        admin = true,
+    },
+}
+
+-- Player reports are public to submit, but only reportManagement staff can read or manage them.
+Config.Reports = {
+    Enabled = true,
+    Command = 'report', -- /report opens the form; /report <message> sends a general report.
+    CooldownMs = 60000,
+    MaxOpenPerPlayer = 3,
+    MinMessageLength = 10,
+    MaxMessageLength = 1000,
+    MaxResolutionLength = 500,
+    PageSize = 25,
+    MaxConcurrentDbRequests = 16,
+    ReservedWriteSlots = 4,
+    GlobalReadRate = 80,
+    GlobalWriteRate = 40,
+    NotifyIntervalMs = 1000,
 }
 
 Config.Locale = 'en'

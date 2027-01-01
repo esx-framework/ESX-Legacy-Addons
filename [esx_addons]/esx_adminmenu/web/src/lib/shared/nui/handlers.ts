@@ -19,10 +19,12 @@ import type { Player } from "../../tabs/players/types/player";
 import type { Impound } from "../types/impounds";
 
 type NuiMessage =
-	| { action: "initResource"; data: { translations: Translations; serverData: ServerState; impounds: Record<string, Impound> | Impound[]; vehicleConfig?: VehicleSpawnerConfig } }
+	| { action: "initResource"; data: { translations: Translations; serverData: ServerState; impounds: Record<string, Impound> | Impound[]; vehicleConfig?: VehicleSpawnerConfig; canManageReports?: boolean } }
 	| { action: "openAdmin"; data: Player[] }
-	| { action: "openAdminDashboard"; data: { players: Player[]; serverData?: ServerState; selectedPlayerId?: number; impounds?: Record<string, Impound> | Impound[] } }
-	| { action: "openAdminMenu"; data?: { serverData?: ServerState; impounds?: Record<string, Impound> | Impound[] } }
+	| { action: "openAdminDashboard"; data: { players: Player[]; serverData?: ServerState; selectedPlayerId?: number; selectedPage?: "reports"; canManageReports?: boolean; impounds?: Record<string, Impound> | Impound[] } }
+	| { action: "reportFormPing" }
+	| { action: "openReportForm"; data: { translations: Translations; minMessageLength: number; maxMessageLength: number } }
+	| { action: "openAdminMenu"; data?: { canManageReports?: boolean; serverData?: ServerState; impounds?: Record<string, Impound> | Impound[] } }
 	| { action: "updateServerData"; data: ServerState }
 	| { action: "updatePopulationDensity"; data: Partial<ServerEnvironmentState> }
 	| { action: "adminMenuState"; data: { action: string; active: boolean; value?: string } }
@@ -46,6 +48,11 @@ listenNui<NuiMessage>((msg) => {
 
 			uiState.setImpounds(msg.data.impounds ?? {});
 			uiState.setVehicleConfig(msg.data.vehicleConfig);
+
+			if (msg.data.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			break;
 
 		case "openAdmin":
@@ -61,13 +68,34 @@ listenNui<NuiMessage>((msg) => {
 			if (msg.data.impounds) {
 				uiState.setImpounds(msg.data.impounds);
 			}
+
+			if (msg.data.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			uiState.openDashboard(msg.data.players ?? [], msg.data.selectedPlayerId ?? null);
-			if (msg.data.selectedPlayerId !== undefined) {
+
+			if (msg.data.selectedPage === "reports" && uiState.canManageReports) {
+				currentPage.set("reports");
+			} else if (msg.data.selectedPlayerId !== undefined) {
 				currentPage.set("ply_management");
 			}
 			break;
 
+		case "reportFormPing":
+			void fetchNui("reports:ready");
+			break;
+
+		case "openReportForm":
+			translations.set(msg.data.translations ?? {});
+			uiState.openReportForm({ minMessageLength: msg.data.minMessageLength, maxMessageLength: msg.data.maxMessageLength });
+			break;
+
 		case "openAdminMenu":
+			if (msg.data?.canManageReports !== undefined) {
+				uiState.canManageReports = msg.data.canManageReports;
+			}
+
 			if (msg.data?.serverData) {
 				server.set(msg.data.serverData);
 			}

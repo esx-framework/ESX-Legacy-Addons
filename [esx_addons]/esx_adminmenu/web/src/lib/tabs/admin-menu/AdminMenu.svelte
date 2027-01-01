@@ -50,7 +50,7 @@
         "Backspace",
         "Tab",
     ]);
-    const pages = $derived(createAdminMenuPages(uiState.vehicleConfig));
+    const pages = $derived(createAdminMenuPages(uiState.vehicleConfig, uiState.canManageReports));
     const currentPage = $derived(
         pages[currentPageId] ?? pages[defaultAdminMenuPage] ?? pages.root,
     );
@@ -272,7 +272,7 @@
                 uiState.setAdminMenuBadge(item.id, res.value);
             }
 
-            if (item.type === "action" && (!("badge" in item) || !item.badge)) {
+            if (item.type === "action" && item.id !== "reports" && (!("badge" in item) || !item.badge)) {
                 notifications.success(t(item.labelKey));
             }
         }
